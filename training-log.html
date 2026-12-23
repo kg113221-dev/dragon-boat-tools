@@ -1,0 +1,2744 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="練水記錄">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>標準龍每日訓練出席與數據記錄器</title>
+<style>
+  :root {
+    --navy: #0b1f3a;
+    --navy-light: #16335b;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --border-soft: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --primary: #2563eb;
+    --teal: #0d9488;
+    --ok: #15803d; --ok-bg: #dcfce7; --ok-border: #86efac;
+    --warn: #b45309; --warn-bg: #fef3c7; --warn-border: #fcd34d;
+    --danger: #b91c1c; --danger-bg: #fee2e2; --danger-border: #fca5a5;
+    --info: #1d4ed8; --info-bg: #dbeafe;
+    --radius: 12px;
+    --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    font-family: "PingFang HK", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding-bottom: 84px;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: #fff;
+    padding: 12px 16px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+  }
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-home {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff; text-decoration: none;
+    display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
+  }
+  .brand h1 { margin: 0; font-size: 17px; font-weight: 700; }
+  .brand .sub { font-size: 11.5px; color: #cbd5e1; }
+
+  .desktop-nav {
+    display: flex;
+    gap: 6px;
+  }
+  .desktop-nav button {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    padding: 8px 13px;
+    border-radius: 9px;
+  }
+  .desktop-nav button.active {
+    background: #fff;
+    color: var(--navy);
+  }
+
+  button, .btn {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    border-radius: 9px;
+    padding: 8px 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: background 0.15s, transform 0.08s;
+    white-space: nowrap;
+  }
+  button:active { transform: scale(0.97); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-wa { background: #16a34a; color: #fff; }
+  .btn-wa:hover { background: #15803d; }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-navy { background: var(--navy); color: #fff; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-danger-soft { background: var(--danger-bg); color: var(--danger); }
+  .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+  input, select, textarea {
+    font-family: inherit;
+    font-size: 16px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+  }
+
+  .container {
+    max-width: 1120px;
+    margin: 12px auto;
+    padding: 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tab-pane { display: none; flex-direction: column; gap: 12px; }
+  .tab-pane.active { display: flex; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-head {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border-soft);
+    background: #fafcff;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title { margin: 0; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; color: var(--navy); }
+  .card-body { padding: 12px 14px; }
+
+  /* Session Date Selector Strip */
+  .session-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    box-shadow: var(--shadow);
+  }
+  .session-strip .date-wrap {
+    flex: 1;
+    min-width: 165px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Quick Attendance Summary Banner */
+  .att-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+    padding: 11px 14px;
+  }
+  .att-banner-nums {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .att-big { font-size: 18px; font-weight: 800; color: var(--navy); }
+  .pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .pill-ok { background: var(--ok-bg); color: var(--ok); }
+  .pill-warn { background: var(--warn-bg); color: var(--warn); }
+  .pill-danger { background: var(--danger-bg); color: var(--danger); }
+  .pill-info { background: var(--info-bg); color: var(--info); }
+  .pill-muted { background: #e2e8f0; color: #475569; }
+
+  /* Meta Grid */
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+  .field.span2 { grid-column: span 2; }
+  .field.span3 { grid-column: span 3; }
+
+  /* Live Stopwatch & Tap SPM Widget */
+  .timer-box {
+    background: #0b1f3a;
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .timer-top {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    text-align: center;
+  }
+  .timer-readout {
+    background: rgba(255, 255, 255, 0.09);
+    border-radius: 10px;
+    padding: 10px 8px;
+  }
+  .timer-readout .lbl { font-size: 11px; color: #94a3b8; }
+  .timer-readout .big {
+    font-size: 28px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+  .timer-readout .sub { font-size: 11px; color: #cbd5e1; }
+  .tap-spm-btn {
+    width: 100%;
+    padding: 16px 12px;
+    font-size: 16px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+    color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+    user-select: none;
+  }
+  .tap-spm-btn:active { transform: scale(0.96); filter: brightness(1.08); }
+  .timer-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.3fr;
+    gap: 8px;
+  }
+
+  /* Quick Add Preset Row */
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .preset-chip {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .preset-chip:hover { background: #dbeafe; }
+
+  /* Workout Item Card */
+  .items-list { display: flex; flex-direction: column; gap: 10px; }
+  .item-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #f8fafc;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .item-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .item-idx {
+    width: 26px; height: 26px; border-radius: 7px;
+    background: var(--navy); color: #fff;
+    font-size: 12px; font-weight: 800;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .item-head input {
+    flex: 1;
+    font-weight: 700;
+    padding: 6px 9px;
+    background: #fff;
+  }
+  .item-fields {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+  .item-fields .field input, .item-fields .field select {
+    padding: 7px 8px;
+    background: #fff;
+  }
+  .item-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+    align-items: center;
+  }
+  .calc-chip {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: #fff;
+    border: 1px solid var(--border-soft);
+    color: var(--navy);
+  }
+  .z1 { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+  .z2 { background: #ccfbf1; color: #0f766e; border-color: #99f6e4; }
+  .z3 { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
+  .z4 { background: #ffedd5; color: #c2410c; border-color: #fed7aa; }
+  .z5 { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+
+  /* Daily Totals Grid */
+  .totals-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .total-box {
+    background: #f8fafc;
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 9px 10px;
+    text-align: center;
+  }
+  .total-box .lbl { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+  .total-box .val { font-size: 18px; font-weight: 800; color: var(--navy); margin-top: 2px; }
+  .total-box.hl { background: #eff6ff; border-color: #bfdbfe; }
+
+  /* Attendance Roll Call */
+  .att-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .att-stat {
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+    border: 1px solid var(--border-soft);
+  }
+  .att-stat .n { font-size: 20px; font-weight: 800; line-height: 1.1; }
+  .att-stat .l { font-size: 11px; font-weight: 700; margin-top: 2px; }
+  .att-stat.present { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+  .att-stat.late { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+  .att-stat.leave { background: var(--info-bg); color: var(--info); border-color: #93c5fd; }
+  .att-stat.absent { background: #f1f5f9; color: #475569; }
+
+  /* Boat Layout Roll-Call (Medium Dragon Boat 10 rows + Drummer + Steer) */
+  .view-switch {
+    display: inline-flex;
+    background: #f1f5f9;
+    border: 1px solid var(--border-soft);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .view-switch button {
+    padding: 5px 10px;
+    font-size: 12px;
+    background: transparent;
+    color: var(--text-muted);
+    border-radius: 7px;
+  }
+  .view-switch button.active {
+    background: var(--navy);
+    color: #fff;
+  }
+  .rc-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .rc-hull {
+    background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 14%, #f8fafc 86%, #e0f2fe 100%);
+    border: 2px solid #94a3b8;
+    border-radius: 56px 56px 42px 42px / 32px 32px 24px 24px;
+    padding: 14px 10px 16px;
+    max-width: 660px;
+    margin: 0 auto 14px;
+  }
+  .rc-end-lbl {
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--navy);
+    margin: 2px 0 8px;
+  }
+  .rc-end-lbl.stern { margin: 10px 0 0; }
+  .rc-center-seat {
+    max-width: 240px;
+    margin: 0 auto 10px;
+  }
+  .rc-center-seat.stern { margin: 10px auto 2px; }
+  .rc-side-heads {
+    display: grid;
+    grid-template-columns: 1fr 38px 1fr;
+    gap: 6px;
+    margin-bottom: 6px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 800;
+  }
+  .rc-side-heads .lh { background: #eff6ff; color: #2563eb; padding: 4px; border-radius: 7px; border: 1px solid #bfdbfe; }
+  .rc-side-heads .rh { background: #f0fdfa; color: #0d9488; padding: 4px; border-radius: 7px; border: 1px solid #99f6e4; }
+  .rc-side-heads .mh { color: var(--text-muted); align-self: center; font-size: 10.5px; }
+
+  .rc-row {
+    display: grid;
+    grid-template-columns: 1fr 38px 1fr;
+    gap: 6px;
+    align-items: stretch;
+    margin-bottom: 6px;
+  }
+  .rc-row-num {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.15;
+    padding: 3px 2px;
+  }
+  .rc-row-num small { font-size: 9.5px; color: var(--text-muted); font-weight: 600; }
+  .rc-row-num.z-pacer { background: #fef3c7; border-color: #fde68a; }
+  .rc-row-num.z-engine { background: #e0f2fe; border-color: #bae6fd; }
+  .rc-row-num.z-stern { background: #f3e8ff; border-color: #e9d5ff; }
+
+  .rc-divider {
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin: 7px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rc-divider::before, .rc-divider::after {
+    content: "";
+    flex: 1;
+    border-top: 1.5px dashed #94a3b8;
+  }
+
+  .rc-seat {
+    background: #fff;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 9px;
+    padding: 5px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .rc-seat.occupied {
+    border-style: solid;
+    border-color: #22c55e;
+    background: #f0fdf4;
+  }
+  .rc-seat.occupied.is-late {
+    border-color: #f59e0b;
+    background: #fffbeb;
+  }
+  .rc-seat.occupied.is-mismatch {
+    border-color: #eab308;
+    background: #fef9c3;
+  }
+  .rc-seat-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .rc-seat select {
+    padding: 5px 4px;
+    font-size: 14px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #fff;
+    width: 100%;
+    min-width: 0;
+  }
+  .rc-seat-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .rc-mini-btn {
+    padding: 2px 6px;
+    font-size: 10.5px;
+    border-radius: 5px;
+    background: #dcfce7;
+    color: #15803d;
+    font-weight: 700;
+  }
+  .rc-mini-btn.late {
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #f59e0b;
+  }
+  .rc-warn-tag {
+    font-size: 10px;
+    font-weight: 800;
+    color: #92400e;
+    background: #fde68a;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .offboat-box {
+    border-top: 2px solid var(--border-soft);
+    padding-top: 12px;
+    margin-top: 6px;
+  }
+  .offboat-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  .att-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .att-row {
+    border: 1.5px solid var(--border-soft);
+    border-radius: 11px;
+    padding: 9px 10px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .att-row.st-present { border-color: #22c55e; background: #f0fdf4; }
+  .att-row.st-late { border-color: #f59e0b; background: #fffbeb; }
+  .att-row.st-leave { border-color: #3b82f6; background: #eff6ff; }
+  .att-person {
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+    user-select: none;
+  }
+  .att-name { font-weight: 800; font-size: 14.5px; display: flex; align-items: center; gap: 6px; }
+  .att-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+  .att-btns {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .st-btn {
+    padding: 5px 7px;
+    font-size: 11.5px;
+    border-radius: 7px;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid transparent;
+  }
+  .st-btn.active-present { background: #16a34a; color: #fff; }
+  .st-btn.active-late { background: #d97706; color: #fff; }
+  .st-btn.active-leave { background: #2563eb; color: #fff; }
+  .st-btn.active-absent { background: #475569; color: #fff; }
+
+  /* History List */
+  .history-list { display: flex; flex-direction: column; gap: 10px; }
+  .hist-card {
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hist-card.current { border: 2px solid var(--primary); background: #f8fbff; }
+  .hist-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .hist-title { font-weight: 800; font-size: 15px; color: var(--navy); }
+  .hist-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hist-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* Stats Leaderboard */
+  .lb-list { display: flex; flex-direction: column; gap: 8px; }
+  .lb-row {
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .lb-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .lb-bar-track {
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .lb-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2563eb, #0d9488);
+  }
+
+  /* Bottom Mobile Tab Bar */
+  .mobile-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    gap: 6px;
+    z-index: 50;
+    box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+  }
+  .mobile-nav button {
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 4px;
+    font-size: 11px;
+    background: transparent;
+    color: var(--text-muted);
+    border-radius: 8px;
+  }
+  .mobile-nav button .ico { font-size: 17px; line-height: 1; }
+  .mobile-nav button.active {
+    background: #eff6ff;
+    color: var(--primary);
+  }
+
+  /* Modal & Toast */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+    display: none; align-items: center; justify-content: center; padding: 14px; z-index: 80;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; width: 100%; max-width: 540px;
+    max-height: 90vh; overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+  }
+  .modal-head {
+    padding: 13px 16px; border-bottom: 1px solid var(--border-soft);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal-head h3 { margin: 0; font-size: 16px; }
+  .modal-body { padding: 14px 16px; overflow-y: auto; }
+  .modal-foot {
+    padding: 11px 16px; border-top: 1px solid var(--border-soft);
+    display: flex; justify-content: flex-end; gap: 8px; background: #f8fafc;
+  }
+  .wa-box {
+    width: 100%; min-height: 320px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px; line-height: 1.5; background: #f8fafc; resize: vertical;
+  }
+
+  .toast {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-16px);
+    background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    z-index: 100; opacity: 0; pointer-events: none; transition: all 0.22s ease;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Responsive Mobile Layout */
+  @media (max-width: 820px) {
+    .desktop-nav { display: none; }
+    .mobile-nav { display: flex; }
+    .container { padding: 0 10px; margin-top: 10px; }
+    .meta-grid { grid-template-columns: 1fr 1fr; }
+    .field.span2, .field.span3 { grid-column: span 2; }
+    .item-fields { grid-template-columns: repeat(2, 1fr); }
+    .totals-grid { grid-template-columns: repeat(2, 1fr); }
+    .totals-grid .total-box:last-child { grid-column: span 2; }
+    .att-list { grid-template-columns: 1fr; }
+    .rc-hull { padding: 10px 6px 12px; border-radius: 38px 38px 30px 30px / 24px 24px 20px 20px; }
+    .rc-row, .rc-side-heads { grid-template-columns: 1fr 32px 1fr; gap: 4px; }
+    .rc-seat { padding: 4px; }
+    .rc-seat select { font-size: 14px; padding: 5px 2px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <a class="brand-home" href="./index.html" title="返回工具箱首頁">🏠</a>
+      <div>
+        <h1>標準龍每日訓練出席與數據記錄</h1>
+        <div class="sub">點名出席 × 距離／時間／槳數／槳頻實錄 × 自動計配速與每槳走距</div>
+      </div>
+    </div>
+    <nav class="desktop-nav" id="desktopNav">
+      <button class="active" data-tab="log">📝 今日記錄</button>
+      <button data-tab="attendance">✅ 隊員點名</button>
+      <button data-tab="history">📅 歷史日誌</button>
+      <button data-tab="stats">📊 出席統計</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <!-- TAB 1: DAILY WORKOUT LOG -->
+  <section class="tab-pane active" id="pane-log">
+    <!-- Session Switcher -->
+    <div class="session-strip">
+      <div class="date-wrap">
+        <button class="btn-outline btn-sm" id="btnPrevSession" title="上一課">◀</button>
+        <input type="date" id="logDate">
+        <button class="btn-outline btn-sm" id="btnNextSession" title="下一課">▶</button>
+      </div>
+      <button class="btn-primary btn-sm" id="btnNewSession">＋ 新開一課</button>
+      <button class="btn-wa btn-sm" id="btnExportWA">📋 匯出總結</button>
+    </div>
+
+    <!-- Quick Attendance Overview Banner -->
+    <div class="att-banner">
+      <div class="att-banner-nums">
+        <span class="att-big" id="bannerPresentCount">✅ 出席 0 人</span>
+        <span class="pill pill-info" id="bannerSideSplit">左 0 / 右 0 / 雙 0</span>
+        <span class="pill pill-muted" id="bannerGenderSplit">男 0 / 女 0</span>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-outline btn-sm" id="btnSyncPeopleToItems" title="將目前出席人數套用到今日所有訓練項目">同步人數至項目</button>
+        <button class="btn-navy btn-sm" id="btnGoAttendance">✅ 去點名 ›</button>
+      </div>
+    </div>
+
+    <!-- Session Meta Card -->
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">📋 本課基本資料與水文環境</h2>
+        <button class="btn-outline btn-sm" id="btnToggleTimer">⏱️ 展開秒錶／測槳頻</button>
+      </div>
+      <div class="card-body">
+        <div class="meta-grid">
+          <div class="field span2">
+            <label>訓練主題</label>
+            <input type="text" id="metaTitle" placeholder="例：週六早水 500m 間歇＋起航">
+          </div>
+          <div class="field">
+            <label>船型／訓練類型</label>
+            <select id="metaBoat">
+              <option value="標準龍 (20人)">標準龍 (20人)</option>
+              <option value="小龍 (10人)">小龍 (10人)</option>
+              <option value="雙艇對練">雙艇對練</option>
+              <option value="陸地體能">陸地體能</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>地點／碼頭</label>
+            <input type="text" id="metaLocation" placeholder="例：沙田石門碼頭">
+          </div>
+          <div class="field">
+            <label>水流／風浪（影響時間參考）</label>
+            <select id="metaWater">
+              <option value="平水微風">平水微風</option>
+              <option value="順流順風">順流順風</option>
+              <option value="逆流頂風">逆流頂風</option>
+              <option value="側風大浪">側風大浪</option>
+              <option value="室內／陸地">室內／陸地</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>主觀強度 RPE (1輕鬆–10極限)</label>
+            <select id="metaRpe">
+              <option value="5">5 — 中等技術課</option>
+              <option value="6">6 — 有氧巡航</option>
+              <option value="7">7 — 專項力量</option>
+              <option value="8" selected>8 — 高強度間歇</option>
+              <option value="9">9 — 比賽級衝刺</option>
+              <option value="10">10 — 測驗極限</option>
+            </select>
+          </div>
+          <div class="field span3">
+            <label>教練總評／備註</label>
+            <input type="text" id="metaNotes" placeholder="例：今日後段 200m 同步進步明顯，下課加強左舷抓水深度">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible Live Stopwatch + Tap SPM Counter -->
+    <div class="timer-box" id="timerBox" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:14px;">⏱️ 現場秒錶 ＋ 跟拍測槳頻（Tap SPM）</strong>
+        <button class="btn-sm" style="background:rgba(255,255,255,0.15);color:#fff;" id="btnCloseTimer">收合</button>
+      </div>
+      <div class="timer-top">
+        <div class="timer-readout">
+          <div class="lbl">計時時間</div>
+          <div class="big" id="swDisplay">00:00.0</div>
+          <div class="sub">按下方「開始」計時</div>
+        </div>
+        <div class="timer-readout">
+          <div class="lbl">實時槳頻 (SPM)</div>
+          <div class="big" id="spmDisplay">0.0</div>
+          <div class="sub" id="tapCountDisplay">已拍 0 槳</div>
+        </div>
+      </div>
+      <button type="button" class="tap-spm-btn" id="btnTapSpm">🥁 跟隨領槳插水輕點測頻（TAP）</button>
+      <div class="timer-actions">
+        <button type="button" class="btn-wa" id="btnSwStart">▶ 開始計時</button>
+        <button type="button" class="btn-outline" style="background:rgba(255,255,255,0.14);color:#fff;border:none;" id="btnSwReset">↺ 重設</button>
+        <button type="button" class="btn-primary" id="btnApplyTimer">⬇️ 填入新項目</button>
+      </div>
+    </div>
+
+    <!-- Workout Items Section -->
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">⚡ 訓練項目實錄（距離／時間／槳數／人數／槳頻）</h2>
+        <button class="btn-primary btn-sm" id="btnAddBlankItem">＋ 新增項目</button>
+      </div>
+      <div class="card-body">
+        <div class="preset-row" id="presetRow">
+          <button class="preset-chip" data-preset="start">+ 起航 15 槳</button>
+          <button class="preset-chip" data-preset="200m">+ 200m 衝刺</button>
+          <button class="preset-chip" data-preset="500m">+ 500m 間歇</button>
+          <button class="preset-chip" data-preset="1000m">+ 1000m 長划</button>
+          <button class="preset-chip" data-preset="drill">+ 技術計時</button>
+          <button class="preset-chip" data-preset="strokes">+ 固定槳數組</button>
+        </div>
+        <div class="items-list" id="itemsList"></div>
+      </div>
+    </div>
+
+    <!-- Daily Totals Summary Card -->
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">📈 本課自動統計摘要</h2>
+        <button class="btn-wa btn-sm" id="btnExportWABottom">📋 複製 WhatsApp 今日總結</button>
+      </div>
+      <div class="card-body">
+        <div class="totals-grid">
+          <div class="total-box hl">
+            <div class="lbl">總划水距離</div>
+            <div class="val" id="totDist">0 m</div>
+          </div>
+          <div class="total-box">
+            <div class="lbl">總划水時間</div>
+            <div class="val" id="totTime">0:00</div>
+          </div>
+          <div class="total-box">
+            <div class="lbl">總槳數</div>
+            <div class="val" id="totStrokes">0 槳</div>
+          </div>
+          <div class="total-box">
+            <div class="lbl">平均 / 最高 SPM</div>
+            <div class="val" id="totSpm">-</div>
+          </div>
+          <div class="total-box">
+            <div class="lbl">最快 500m 配速</div>
+            <div class="val" id="totBestPace">-</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ATTENDANCE ROLL CALL (BOAT LAYOUT + AUTO ATTENDANCE SYNC) -->
+  <section class="tab-pane" id="pane-attendance">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">🛶 <span id="attDateTitle">當日</span> 中龍座位點名</h2>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <div class="view-switch" id="attViewSwitch">
+            <button type="button" class="active" data-att-view="boat">🛶 中龍座位</button>
+            <button type="button" data-att-view="list">📋 出席名單</button>
+          </div>
+          <button class="btn-primary btn-sm" id="btnAddMember">＋ 新隊員</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="att-summary-grid">
+          <div class="att-stat present"><div class="n" id="cntPresent">0</div><div class="l">✅ 出席</div></div>
+          <div class="att-stat late"><div class="n" id="cntLate">0</div><div class="l">⏰ 遲到</div></div>
+          <div class="att-stat leave"><div class="n" id="cntLeave">0</div><div class="l">📝 請假</div></div>
+          <div class="att-stat absent"><div class="n" id="cntAbsent">0</div><div class="l">⬜ 未到</div></div>
+        </div>
+
+        <!-- Boat Roll-Call View -->
+        <div id="boatRollCallView">
+          <div class="rc-toolbar">
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">
+              <button type="button" class="btn-outline btn-sm" id="btnCopyPrevSeats" title="一鍵套用上一課座位再微調">⚡ 複製上一課</button>
+              <button type="button" class="btn-outline btn-sm" id="btnImportBalancerSeats" title="從排艇位平衡器匯入目前陣容">🔄 匯入排位器</button>
+              <button type="button" class="btn-outline btn-sm" id="btnClearBoatSeats">🧹 清空座位</button>
+            </div>
+            <span class="pill pill-info" id="boatSeatedBadge">🛶 已上艇 0 / 22 席</span>
+          </div>
+
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
+            💡 在中龍各座位下拉選單揀選隊員，系統會<strong>自動轉為今日出席紀錄</strong>；點選座位內「✅準時」可切換為「⏰遲到」。
+          </div>
+
+          <div class="rc-hull" id="boatRollCallHull"></div>
+
+          <div class="offboat-box">
+            <div class="offboat-head">
+              <span>🏖️ 未上艇隊員（請假／後備／未到）</span>
+              <span class="pill pill-muted" id="offboatCountBadge">0 人</span>
+            </div>
+            <div class="att-list" id="offboatList"></div>
+          </div>
+        </div>
+
+        <!-- Traditional Attendance List View (Auto-synced from boat seats) -->
+        <div id="listRollCallView" style="display:none;">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;">
+            <input type="text" id="attSearch" placeholder="🔍 搜尋隊員姓名..." style="flex:1;min-width:150px;">
+            <button class="btn-outline btn-sm" id="btnMarkAllPresent">全選出席</button>
+            <button class="btn-outline btn-sm" id="btnClearAtt">清空點名</button>
+            <button class="btn-outline btn-sm" id="btnSyncRosterFromSeat" title="從排艇位平衡器同步最新隊員名單">🔄 同步隊員庫</button>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
+            💡 此名單已自動同步中龍座位排位（顯示座位標籤如 <strong>L1</strong>、<strong>鼓手</strong>）；標記為請假／未到會自動騰空其船上座位。
+          </div>
+          <div class="att-list" id="attList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: TRAINING HISTORY -->
+  <section class="tab-pane" id="pane-history">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">🏆 累積訓練里程與個人最佳 (PB)</h2>
+        <button class="btn-primary btn-sm" id="btnNewSessionHist">＋ 新增訓練日</button>
+      </div>
+      <div class="card-body">
+        <div class="totals-grid">
+          <div class="total-box hl">
+            <div class="lbl">已記錄課數</div>
+            <div class="val" id="histTotalSessions">0 課</div>
+          </div>
+          <div class="total-box">
+            <div class="lbl">累積總划距</div>
+            <div class="val" id="histTotalKm">0.0 km</div>
+          </div>
+          <div class="total-box">
+            <div class="lbl">平均出席人數</div>
+            <div class="val" id="histAvgAtt">0 人</div>
+          </div>
+          <div class="total-box">
+            <div class="lbl">最快 200m</div>
+            <div class="val" id="histPb200">-</div>
+          </div>
+          <div class="total-box">
+            <div class="lbl">最快 500m</div>
+            <div class="val" id="histPb500">-</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">📅 過往訓練日誌列表</h2>
+      </div>
+      <div class="card-body">
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: ATTENDANCE LEADERBOARD & BACKUP -->
+  <section class="tab-pane" id="pane-stats">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">💾 匯出 Excel (CSV) 與備份</h2>
+      </div>
+      <div class="card-body" style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button class="btn-teal" id="btnExportAttCSV">⬇️ 匯出出席表 CSV</button>
+        <button class="btn-primary" id="btnExportWorkCSV">⬇️ 匯出訓練明細 CSV</button>
+        <button class="btn-outline" id="btnExportJSON">⬇️ 匯出 JSON 備份</button>
+        <button class="btn-outline" id="btnImportJSON">⬆️ 還原 JSON 備份</button>
+        <input type="file" id="fileImportJSON" accept=".json,application/json" style="display:none;">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">📊 隊員出席率排行榜</h2>
+        <select id="statsRange" style="width:auto;padding:5px 8px;font-size:13px;">
+          <option value="all">全部紀錄</option>
+          <option value="30d">近 30 日</option>
+          <option value="month">本月</option>
+        </select>
+      </div>
+      <div class="card-body">
+        <div class="lb-list" id="leaderboardList"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Bottom Mobile Navigation -->
+<nav class="mobile-nav" id="mobileNav">
+  <button class="active" data-tab="log"><span class="ico">📝</span><span>今日記錄</span></button>
+  <button data-tab="attendance"><span class="ico">✅</span><span>隊員點名</span></button>
+  <button data-tab="history"><span class="ico">📅</span><span>歷史日誌</span></button>
+  <button data-tab="stats"><span class="ico">📊</span><span>出席統計</span></button>
+</nav>
+
+<!-- Add Member Modal -->
+<div class="modal-backdrop" id="memberModal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head">
+      <h3>＋ 新增隊員</h3>
+      <button class="btn-outline btn-sm" onclick="closeModal('memberModal')">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="field">
+        <label>隊員姓名 *</label>
+        <input type="text" id="newMName" placeholder="例如：阿軒">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field">
+          <label>性別</label>
+          <select id="newMGender">
+            <option value="M">男</option>
+            <option value="F">女</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>慣用槳邊</label>
+          <select id="newMSide">
+            <option value="left">左槳</option>
+            <option value="right">右槳</option>
+            <option value="both">雙邊</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>角色標籤</label>
+        <select id="newMRole">
+          <option value="引擎區">引擎區</option>
+          <option value="領槳">領槳</option>
+          <option value="鼓手">鼓手</option>
+          <option value="舵手">舵手</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal('memberModal')">取消</button>
+      <button class="btn-primary" id="btnSaveNewMember">加入並標記出席</button>
+    </div>
+  </div>
+</div>
+
+<!-- WhatsApp Summary Modal -->
+<div class="modal-backdrop" id="waModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>📋 WhatsApp 今日訓練總結</h3>
+      <button class="btn-outline btn-sm" onclick="closeModal('waModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12px;color:var(--text-muted);margin:0 0 8px;">已自動整理出席人數、總划距、各組距離／時間／槳數／SPM 與 500m 配速：</p>
+      <textarea id="waTextArea" class="wa-box"></textarea>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal('waModal')">關閉</button>
+      <button class="btn-primary" id="btnShareWaNative" style="display:none;">📤 手機直接分享</button>
+      <button class="btn-wa" id="btnCopyWaModal">📋 複製文字</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const LOG_STORAGE_KEY = 'dragon_boat_training_log_v1';
+  const SEATING_STORAGE_KEY = 'dragon_boat_seating_v1';
+
+  const FALLBACK_ROSTER = [
+    { id: 'm01', name: '鼓仔', gender: 'F', side: 'both', role: '鼓手' },
+    { id: 'm02', name: '小晴', gender: 'F', side: 'both', role: '鼓手' },
+    { id: 'm03', name: '舵叔', gender: 'M', side: 'both', role: '舵手' },
+    { id: 'm04', name: '海哥', gender: 'M', side: 'both', role: '舵手' },
+    { id: 'm05', name: '阿明', gender: 'M', side: 'left', role: '領槳' },
+    { id: 'm06', name: '嘉欣', gender: 'F', side: 'right', role: '領槳' },
+    { id: 'm07', name: '子軒', gender: 'M', side: 'left', role: '領槳' },
+    { id: 'm08', name: '思敏', gender: 'F', side: 'right', role: '領槳' },
+    { id: 'm09', name: '家豪', gender: 'M', side: 'left', role: '引擎區' },
+    { id: 'm10', name: '俊傑', gender: 'M', side: 'left', role: '引擎區' },
+    { id: 'm11', name: '大雄', gender: 'M', side: 'left', role: '引擎區' },
+    { id: 'm12', name: '偉康', gender: 'M', side: 'left', role: '引擎區' },
+    { id: 'm13', name: '樂怡', gender: 'F', side: 'left', role: '引擎區' },
+    { id: 'm14', name: '浩然', gender: 'M', side: 'left', role: '引擎區' },
+    { id: 'm15', name: '柏豪', gender: 'M', side: 'left', role: '引擎區' },
+    { id: 'm16', name: '志強', gender: 'M', side: 'right', role: '引擎區' },
+    { id: 'm17', name: '阿傑', gender: 'M', side: 'right', role: '引擎區' },
+    { id: 'm18', name: '阿威', gender: 'M', side: 'right', role: '引擎區' },
+    { id: 'm19', name: '國華', gender: 'M', side: 'right', role: '引擎區' },
+    { id: 'm20', name: '詠琳', gender: 'F', side: 'right', role: '引擎區' },
+    { id: 'm21', name: '建邦', gender: 'M', side: 'right', role: '引擎區' },
+    { id: 'm22', name: '文軒', gender: 'M', side: 'right', role: '引擎區' },
+    { id: 'm23', name: '阿邦', gender: 'M', side: 'both', role: '引擎區' },
+    { id: 'm24', name: '美琪', gender: 'F', side: 'both', role: '引擎區' },
+    { id: 'm25', name: '天佑', gender: 'M', side: 'both', role: '引擎區' }
+  ];
+
+  let store = {
+    roster: [],
+    sessions: [],
+    activeSessionId: null
+  };
+
+  let currentTab = 'log';
+  let attViewMode = 'boat'; // 'boat' | 'list'
+  let attSearch = '';
+
+  const ROW_ZONES = {
+    1: { label: '領槳', cls: 'z-pacer' },
+    2: { label: '前段', cls: '' },
+    3: { label: '前段', cls: '' },
+    4: { label: '引擎', cls: 'z-engine' },
+    5: { label: '引擎', cls: 'z-engine' },
+    6: { label: '引擎', cls: 'z-engine' },
+    7: { label: '引擎', cls: 'z-engine' },
+    8: { label: '壓尾', cls: 'z-stern' },
+    9: { label: '壓尾', cls: 'z-stern' },
+    10: { label: '壓尾', cls: 'z-stern' }
+  };
+
+  function getRowCount(session) {
+    return (session && session.boat === '小龍 (10人)') ? 5 : 10;
+  }
+
+  function getSeatIds(session) {
+    const rows = getRowCount(session);
+    const ids = ['drummer'];
+    for (let r = 1; r <= rows; r++) ids.push(`L${r}`, `R${r}`);
+    ids.push('steer');
+    return ids;
+  }
+
+  function seatShortLabel(seatId) {
+    if (!seatId) return '';
+    if (seatId === 'drummer') return '鼓手';
+    if (seatId === 'steer') return '舵手';
+    return seatId;
+  }
+
+  function getMemberSeat(session, memberId) {
+    if (!session || !session.seats) return null;
+    for (const [sid, mid] of Object.entries(session.seats)) {
+      if (mid === memberId) return sid;
+    }
+    return null;
+  }
+
+  function autoSeatAttendedMembers(roster, attendance, rows = 10) {
+    const seats = {};
+    const active = roster.filter(m => attendance[m.id] === 'present' || attendance[m.id] === 'late');
+    const pool = [...active];
+    const take = pred => {
+      const idx = pool.findIndex(pred);
+      return idx >= 0 ? pool.splice(idx, 1)[0] : null;
+    };
+    const drum = take(m => m.role === '鼓手');
+    if (drum) seats.drummer = drum.id;
+    const steer = take(m => m.role === '舵手');
+    if (steer) seats.steer = steer.id;
+
+    const lefts = pool.filter(m => m.side === 'left');
+    const rights = pool.filter(m => m.side === 'right');
+    const boths = pool.filter(m => m.side === 'both');
+
+    for (let r = 1; r <= rows; r++) {
+      const l = lefts.shift() || boths.shift() || rights.shift();
+      const rt = rights.shift() || boths.shift() || lefts.shift();
+      if (l) seats[`L${r}`] = l.id;
+      if (rt) seats[`R${r}`] = rt.id;
+    }
+    return seats;
+  }
+
+  function isSeatSideMismatch(seatId, member) {
+    if (!member) return false;
+    if (seatId.startsWith('R') && member.side === 'left') return true;
+    if (seatId.startsWith('L') && member.side === 'right') return true;
+    return false;
+  }
+
+  // Stopwatch & Tap SPM state
+  let swRunning = false;
+  let swStartTs = 0;
+  let swElapsedMs = 0;
+  let swRaf = null;
+  let tapTimes = [];
+  let tapCount = 0;
+  let measuredSpm = 0;
+
+  function todayStr(offsetDays = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function loadRosterFromSeating() {
+    try {
+      const raw = localStorage.getItem(SEATING_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.roster) && parsed.roster.length > 0) {
+          return parsed.roster.map(m => ({
+            id: m.id, name: m.name, gender: m.gender || 'M',
+            side: m.side || 'both', role: m.role || '引擎區'
+          }));
+        }
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(FALLBACK_ROSTER));
+  }
+
+  function makeDemoSessions(roster) {
+    const presentIds20 = roster.slice(0, 20).map(m => m.id);
+    const attToday = {};
+    presentIds20.forEach(id => attToday[id] = 'present');
+    if (roster[20]) attToday[roster[20].id] = 'late';
+    if (roster[21]) attToday[roster[21].id] = 'leave';
+
+    const attPrev = {};
+    roster.slice(0, 18).forEach(m => attPrev[m.id] = 'present');
+    if (roster[18]) attPrev[roster[18].id] = 'leave';
+    if (roster[22]) attPrev[roster[22].id] = 'present';
+
+    const seatsToday = autoSeatAttendedMembers(roster, attToday, 10);
+    const seatsPrev = autoSeatAttendedMembers(roster, attPrev, 10);
+
+    return [
+      {
+        id: 'sess_' + Date.now() + '_1',
+        date: todayStr(0),
+        title: '早水 500m 間歇＋起航練習',
+        boat: '標準龍 (20人)',
+        location: '沙田城門河石門碼頭',
+        water: '平水微風',
+        rpe: '8',
+        notes: '第 2 組後段 200m 保持到長划幅，整體同步比上週明顯改善。',
+        seats: seatsToday,
+        attendance: attToday,
+        items: [
+          { id: 'i1', name: '起航練習（Start 15 槳）', people: 21, sets: 4, distance: 60, timeStr: '0:12', strokes: 15, spm: '75', note: '5深拉＋10提速，前3槳齊插' },
+          { id: 'i2', name: '主課第 1 組 500m', people: 21, sets: 1, distance: 500, timeStr: '2:08', strokes: 150, spm: '', note: '85% 發力，穩住中段巡航' },
+          { id: 'i3', name: '主課第 2 組 500m（衝線）', people: 21, sets: 1, distance: 500, timeStr: '2:04', strokes: 154, spm: '', note: '95% 最後 100m 聽鼓提頻衝線' }
+        ]
+      },
+      {
+        id: 'sess_' + (Date.now() - 1000) + '_2',
+        date: todayStr(-3),
+        title: '有氧長划＋200m 衝刺測時',
+        boat: '標準龍 (20人)',
+        location: '沙田城門河石門碼頭',
+        water: '逆流頂風',
+        rpe: '7',
+        notes: '頂風下船頭略重，建議下課稍移重人往後一排。',
+        seats: seatsPrev,
+        attendance: attPrev,
+        items: [
+          { id: 'p1', name: '有氧長划（1000m）', people: 19, sets: 2, distance: 1000, timeStr: '4:50', strokes: 295, spm: '', note: '低頻長划幅建立水感' },
+          { id: 'p2', name: '200m 短途衝刺', people: 19, sets: 3, distance: 200, timeStr: '0:51', strokes: 68, spm: '', note: '95% 高頻維持' }
+        ]
+      }
+    ];
+  }
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(LOG_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.sessions) && parsed.sessions.length > 0) {
+          store = parsed;
+          if (!Array.isArray(store.roster) || store.roster.length === 0) {
+            store.roster = loadRosterFromSeating();
+          }
+          // Migrate older sessions that lack `seats`
+          store.sessions.forEach(s => {
+            if (!s.attendance) s.attendance = {};
+            if (!s.seats) {
+              s.seats = autoSeatAttendedMembers(store.roster, s.attendance, getRowCount(s));
+            }
+          });
+          if (!store.sessions.find(s => s.id === store.activeSessionId)) {
+            store.activeSessionId = store.sessions[0].id;
+          }
+          return;
+        }
+      }
+    } catch (e) {}
+    store.roster = loadRosterFromSeating();
+    store.sessions = makeDemoSessions(store.roster);
+    store.activeSessionId = store.sessions[0].id;
+    saveStore();
+  }
+
+  function saveStore() {
+    try {
+      localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(store));
+    } catch (e) {}
+  }
+
+  function getActiveSession() {
+    let s = store.sessions.find(x => x.id === store.activeSessionId);
+    if (!s) {
+      if (store.sessions.length === 0) {
+        s = createBlankSession(todayStr(0));
+        store.sessions.unshift(s);
+      } else {
+        s = store.sessions[0];
+      }
+      store.activeSessionId = s.id;
+    }
+    return s;
+  }
+
+  function createBlankSession(date) {
+    return {
+      id: 'sess_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      date: date || todayStr(0),
+      title: '標準龍日常水上訓練',
+      boat: '標準龍 (20人)',
+      location: '沙田城門河石門碼頭',
+      water: '平水微風',
+      rpe: '7',
+      notes: '',
+      seats: {},
+      attendance: {},
+      items: []
+    };
+  }
+
+  // Time & Metric Parsers
+  function parseTimeToSeconds(str) {
+    if (str === null || str === undefined) return 0;
+    const s = String(str).trim();
+    if (!s) return 0;
+    if (s.includes(':')) {
+      const parts = s.split(':').map(p => parseFloat(p));
+      if (parts.some(isNaN)) return 0;
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    }
+    const n = parseFloat(s);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function formatSeconds(sec, showTenths = false) {
+    if (!sec || sec <= 0 || !isFinite(sec)) return '0:00';
+    const mins = Math.floor(sec / 60);
+    const rem = sec - mins * 60;
+    if (showTenths) {
+      const whole = Math.floor(rem);
+      const tenths = Math.floor((rem - whole) * 10);
+      return `${mins}:${String(whole).padStart(2, '0')}.${tenths}`;
+    }
+    const rounded = Math.round(rem);
+    if (rounded === 60) return `${mins + 1}:00`;
+    return `${mins}:${String(rounded).padStart(2, '0')}`;
+  }
+
+  function computeItemMetrics(item) {
+    const sets = Math.max(1, Number(item.sets) || 1);
+    const dist = Math.max(0, Number(item.distance) || 0);
+    const sec = parseTimeToSeconds(item.timeStr);
+    const strokes = Math.max(0, Number(item.strokes) || 0);
+    const manualSpm = parseFloat(item.spm);
+
+    let spm = 0;
+    let spmSource = '';
+    if (!isNaN(manualSpm) && manualSpm > 0) {
+      spm = manualSpm;
+      spmSource = '手動';
+    } else if (strokes > 0 && sec > 0) {
+      spm = (strokes / sec) * 60;
+      spmSource = '自動';
+    }
+
+    // Estimate strokes if time + manual SPM provided but strokes empty
+    let effectiveStrokes = strokes;
+    if (effectiveStrokes === 0 && sec > 0 && spm > 0) {
+      effectiveStrokes = Math.round((spm * sec) / 60);
+    }
+
+    const pace500Sec = (dist > 0 && sec > 0) ? (sec / dist) * 500 : 0;
+    const speedKmh = (dist > 0 && sec > 0) ? (dist / sec) * 3.6 : 0;
+    const dps = (dist > 0 && effectiveStrokes > 0) ? (dist / effectiveStrokes) : 0;
+
+    return {
+      sets,
+      dist,
+      totalDist: dist * sets,
+      sec,
+      totalSec: sec * sets,
+      strokes: effectiveStrokes,
+      totalStrokes: effectiveStrokes * sets,
+      spm,
+      spmSource,
+      pace500Sec,
+      speedKmh,
+      dps
+    };
+  }
+
+  function getSpmZoneClass(spm) {
+    if (!spm) return '';
+    if (spm < 58) return 'z1';
+    if (spm < 66) return 'z2';
+    if (spm < 74) return 'z3';
+    if (spm < 84) return 'z4';
+    return 'z5';
+  }
+
+  function getAttendanceCounts(session) {
+    let present = 0, late = 0, leave = 0, absent = 0;
+    let left = 0, right = 0, both = 0, male = 0, female = 0;
+    const attendedMembers = [];
+
+    store.roster.forEach(m => {
+      const st = session.attendance[m.id] || 'absent';
+      if (st === 'present') present++;
+      else if (st === 'late') late++;
+      else if (st === 'leave') leave++;
+      else absent++;
+
+      if (st === 'present' || st === 'late') {
+        attendedMembers.push(m);
+        if (m.side === 'left') left++;
+        else if (m.side === 'right') right++;
+        else both++;
+        if (m.gender === 'M') male++;
+        else female++;
+      }
+    });
+
+    return {
+      present, late, leave, absent,
+      activeCount: present + late,
+      left, right, both, male, female,
+      attendedMembers
+    };
+  }
+
+  function computeSessionTotals(session) {
+    let totalDist = 0;
+    let totalSec = 0;
+    let totalStrokes = 0;
+    let spmSum = 0;
+    let spmCount = 0;
+    let maxSpm = 0;
+    let bestPace500 = Infinity;
+
+    session.items.forEach(item => {
+      const m = computeItemMetrics(item);
+      totalDist += m.totalDist;
+      totalSec += m.totalSec;
+      totalStrokes += m.totalStrokes;
+      if (m.spm > 0) {
+        spmSum += m.spm;
+        spmCount++;
+        if (m.spm > maxSpm) maxSpm = m.spm;
+      }
+      if (m.pace500Sec > 0 && m.dist >= 150 && m.pace500Sec < bestPace500) {
+        bestPace500 = m.pace500Sec;
+      }
+    });
+
+    return {
+      totalDist,
+      totalSec,
+      totalStrokes,
+      avgSpm: spmCount > 0 ? spmSum / spmCount : 0,
+      maxSpm,
+      bestPace500: isFinite(bestPace500) ? bestPace500 : 0
+    };
+  }
+
+  // Rendering
+  function renderAll() {
+    renderLogTab();
+    renderAttendanceTab();
+    renderHistoryTab();
+    renderStatsTab();
+  }
+
+  function renderLogTab() {
+    const s = getActiveSession();
+    const att = getAttendanceCounts(s);
+
+    document.getElementById('logDate').value = s.date;
+    document.getElementById('metaTitle').value = s.title;
+    document.getElementById('metaBoat').value = s.boat;
+    document.getElementById('metaLocation').value = s.location;
+    document.getElementById('metaWater').value = s.water;
+    document.getElementById('metaRpe').value = s.rpe || '8';
+    document.getElementById('metaNotes').value = s.notes || '';
+
+    document.getElementById('bannerPresentCount').textContent =
+      `✅ 出席 ${att.activeCount} 人${att.late > 0 ? `（含遲到 ${att.late}）` : ''}`;
+    document.getElementById('bannerSideSplit').textContent = `左 ${att.left} / 右 ${att.right} / 雙 ${att.both}`;
+    document.getElementById('bannerGenderSplit').textContent = `男 ${att.male} / 女 ${att.female}`;
+
+    renderItemsList();
+    renderDailyTotals();
+  }
+
+  function renderItemsList() {
+    const s = getActiveSession();
+    const list = document.getElementById('itemsList');
+
+    if (s.items.length === 0) {
+      list.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:20px 8px;font-size:13px;">尚未新增訓練項目，請點上方快捷模板（例如「+ 500m 間歇」）或「＋ 新增項目」。</div>`;
+      return;
+    }
+
+    list.innerHTML = s.items.map((item, idx) => {
+      const m = computeItemMetrics(item);
+      const zCls = getSpmZoneClass(m.spm);
+      return `
+        <div class="item-card" data-item-id="${item.id}">
+          <div class="item-head">
+            <span class="item-idx">${idx + 1}</span>
+            <input type="text" data-field="name" value="${escapeAttr(item.name)}" placeholder="項目名稱（例：500m 間歇）">
+            <button type="button" class="btn-outline btn-sm" data-dup="${item.id}" title="複製此組">📋</button>
+            <button type="button" class="btn-danger-soft btn-sm" data-del="${item.id}" title="刪除">✕</button>
+          </div>
+          <div class="item-fields">
+            <div class="field">
+              <label>上艇人數</label>
+              <input type="number" inputmode="numeric" data-field="people" value="${escapeAttr(item.people)}" min="0" max="44" placeholder="20">
+            </div>
+            <div class="field">
+              <label>組數 (Sets)</label>
+              <input type="number" inputmode="numeric" data-field="sets" value="${escapeAttr(item.sets)}" min="1" max="50" placeholder="1">
+            </div>
+            <div class="field">
+              <label>單組距離 (m)</label>
+              <input type="number" inputmode="numeric" data-field="distance" value="${escapeAttr(item.distance)}" min="0" step="10" placeholder="500">
+            </div>
+            <div class="field">
+              <label>單組時間 (分:秒)</label>
+              <input type="text" data-field="timeStr" value="${escapeAttr(item.timeStr)}" placeholder="2:05">
+            </div>
+            <div class="field">
+              <label>單組槳數</label>
+              <input type="number" inputmode="numeric" data-field="strokes" value="${escapeAttr(item.strokes)}" min="0" placeholder="150">
+            </div>
+            <div class="field">
+              <label>槳頻 SPM (留空自動算)</label>
+              <input type="number" inputmode="decimal" step="0.5" data-field="spm" value="${escapeAttr(item.spm)}" placeholder="${m.spm > 0 ? m.spm.toFixed(1) : '自動'}">
+            </div>
+          </div>
+          <div class="field">
+            <input type="text" data-field="note" value="${escapeAttr(item.note || '')}" placeholder="備註／發力%（例：90% 穩頻、逆風）" style="padding:6px 9px;font-size:13.5px;background:#fff;">
+          </div>
+          <div class="item-metrics" data-metrics-row="${item.id}">
+            ${renderItemMetricsHtml(m, zCls)}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderItemMetricsHtml(m, zCls) {
+    const chips = [];
+    if (m.spm > 0) {
+      chips.push(`<span class="calc-chip ${zCls}">🥁 ${m.spm.toFixed(1)} SPM (${m.spmSource})</span>`);
+    }
+    if (m.pace500Sec > 0) {
+      chips.push(`<span class="calc-chip">⏱️ 500m配速 ${formatSeconds(m.pace500Sec, true)}</span>`);
+    }
+    if (m.speedKmh > 0) {
+      chips.push(`<span class="calc-chip">🚤 ${m.speedKmh.toFixed(1)} km/h</span>`);
+    }
+    if (m.dps > 0) {
+      chips.push(`<span class="calc-chip">📏 每槳 ${m.dps.toFixed(2)} m</span>`);
+    }
+    if (m.sets > 1 && m.totalDist > 0) {
+      chips.push(`<span class="calc-chip">📊 小計 ${m.totalDist}m</span>`);
+    }
+    if (chips.length === 0) {
+      return `<span style="font-size:11.5px;color:var(--text-muted);">輸入距離、時間或槳數後，自動換算 SPM、500m 配速及每槳走距 (DPS)</span>`;
+    }
+    return chips.join('');
+  }
+
+  function renderDailyTotals() {
+    const s = getActiveSession();
+    const t = computeSessionTotals(s);
+    document.getElementById('totDist').textContent = t.totalDist >= 1000
+      ? `${(t.totalDist / 1000).toFixed(2)} km`
+      : `${t.totalDist} m`;
+    document.getElementById('totTime').textContent = formatSeconds(t.totalSec);
+    document.getElementById('totStrokes').textContent = `${t.totalStrokes} 槳`;
+    document.getElementById('totSpm').textContent = t.avgSpm > 0
+      ? `${t.avgSpm.toFixed(0)} / ${t.maxSpm.toFixed(0)}`
+      : '-';
+    document.getElementById('totBestPace').textContent = t.bestPace500 > 0
+      ? formatSeconds(t.bestPace500, true)
+      : '-';
+  }
+
+  function assignSeatRollCall(seatId, newMemberId) {
+    const s = getActiveSession();
+    if (!s.seats) s.seats = {};
+    const oldMemberId = s.seats[seatId] || '';
+    if (oldMemberId === newMemberId) return;
+
+    // If newMemberId is already sitting in another seat, move them seamlessly
+    let movedFrom = null;
+    if (newMemberId) {
+      for (const [sid, mid] of Object.entries(s.seats)) {
+        if (sid !== seatId && mid === newMemberId) {
+          delete s.seats[sid];
+          movedFrom = sid;
+        }
+      }
+      s.seats[seatId] = newMemberId;
+      // Auto-convert into Attendance record (preserve 'late' if already marked late)
+      if (s.attendance[newMemberId] !== 'late') {
+        s.attendance[newMemberId] = 'present';
+      }
+      const m = store.roster.find(x => x.id === newMemberId);
+      if (m) {
+        if (movedFrom) {
+          showToast(`已將 ${m.name} 由 ${seatShortLabel(movedFrom)} 調至 ${seatShortLabel(seatId)}`);
+        } else if (isSeatSideMismatch(seatId, m)) {
+          showToast(`⚠️ ${m.name} 慣用${m.side === 'left' ? '左槳' : '右槳'}，已記錄出席`);
+        }
+      }
+    } else {
+      delete s.seats[seatId];
+    }
+
+    // If oldMemberId is no longer in any seat, revert from present/late to absent
+    if (oldMemberId && !getMemberSeat(s, oldMemberId)) {
+      if (s.attendance[oldMemberId] === 'present' || s.attendance[oldMemberId] === 'late') {
+        s.attendance[oldMemberId] = 'absent';
+      }
+    }
+
+    saveStore();
+    renderLogTab();
+    renderAttendanceTab();
+  }
+
+  function renderSeatSelectCard(session, seatId, labelText) {
+    const currentMid = (session.seats && session.seats[seatId]) || '';
+    const member = store.roster.find(m => m.id === currentMid) || null;
+    const st = member ? (session.attendance[member.id] || 'present') : '';
+    const isLate = st === 'late';
+    const mismatch = member ? isSeatSideMismatch(seatId, member) : false;
+
+    const sideRank = m => {
+      if (seatId === 'drummer') return m.role === '鼓手' ? 0 : 1;
+      if (seatId === 'steer') return m.role === '舵手' ? 0 : 1;
+      if (seatId.startsWith('L')) return m.side === 'left' ? 0 : m.side === 'both' ? 1 : 2;
+      if (seatId.startsWith('R')) return m.side === 'right' ? 0 : m.side === 'both' ? 1 : 2;
+      return 1;
+    };
+
+    const sortedRoster = [...store.roster].sort((a, b) => {
+      const aCur = a.id === currentMid ? -1 : 0;
+      const bCur = b.id === currentMid ? -1 : 0;
+      if (aCur !== bCur) return aCur - bCur;
+      const aFree = getMemberSeat(session, a.id) ? 1 : 0;
+      const bFree = getMemberSeat(session, b.id) ? 1 : 0;
+      if (aFree !== bFree) return aFree - bFree;
+      return sideRank(a) - sideRank(b);
+    });
+
+    const optionsHtml = `<option value="">— 空位 —</option>` + sortedRoster.map(m => {
+      const sideShort = m.side === 'left' ? '左' : m.side === 'right' ? '右' : '雙';
+      const otherSeat = getMemberSeat(session, m.id);
+      const seatHint = (otherSeat && otherSeat !== seatId) ? ` [${seatShortLabel(otherSeat)}]` : '';
+      const sel = m.id === currentMid ? 'selected' : '';
+      return `<option value="${m.id}" ${sel}>${escapeHtml(m.name)} (${sideShort})${seatHint}</option>`;
+    }).join('');
+
+    const cls = ['rc-seat'];
+    if (member) {
+      cls.push('occupied');
+      if (isLate) cls.push('is-late');
+      if (mismatch) cls.push('is-mismatch');
+    }
+
+    return `
+      <div class="${cls.join(' ')}" data-rc-seat="${seatId}">
+        <div class="rc-seat-head">
+          <span>${labelText}</span>
+          ${member ? `<span>${member.gender === 'M' ? '男' : '女'}·${member.side === 'left' ? '左' : member.side === 'right' ? '右' : '雙'}</span>` : ''}
+        </div>
+        <select data-seat-select="${seatId}" aria-label="${labelText}">
+          ${optionsHtml}
+        </select>
+        ${member ? `
+          <div class="rc-seat-foot">
+            <button type="button" class="rc-mini-btn ${isLate ? 'late' : ''}" data-toggle-late="${seatId}">
+              ${isLate ? '⏰ 遲到' : '✅ 準時'}
+            </button>
+            ${mismatch ? `<span class="rc-warn-tag">⚠️錯邊</span>` : ''}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  function renderAttendanceTab() {
+    const s = getActiveSession();
+    if (!s.seats) s.seats = {};
+    const att = getAttendanceCounts(s);
+    const rows = getRowCount(s);
+    const seatIds = getSeatIds(s);
+    const seatedCount = seatIds.filter(sid => !!s.seats[sid]).length;
+
+    document.getElementById('attDateTitle').textContent = `${s.date}（${s.title || '訓練課'}）`;
+    document.getElementById('cntPresent').textContent = att.present;
+    document.getElementById('cntLate').textContent = att.late;
+    document.getElementById('cntLeave').textContent = att.leave;
+    document.getElementById('cntAbsent').textContent = att.absent;
+    document.getElementById('boatSeatedBadge').textContent = `🛶 已上艇 ${seatedCount} / ${seatIds.length} 席`;
+
+    // Toggle Boat vs List view
+    document.getElementById('boatRollCallView').style.display = attViewMode === 'boat' ? 'block' : 'none';
+    document.getElementById('listRollCallView').style.display = attViewMode === 'list' ? 'block' : 'none';
+    document.querySelectorAll('#attViewSwitch button').forEach(b => {
+      b.classList.toggle('active', b.dataset.attView === attViewMode);
+    });
+
+    // Render Medium Dragon Boat Hull with dropdown per seat
+    const hull = document.getElementById('boatRollCallHull');
+    let hullHtml = `
+      <div class="rc-end-lbl">▲ 艇 頭 BOW ▲</div>
+      <div class="rc-center-seat">
+        ${renderSeatSelectCard(s, 'drummer', '🥁 鼓手位 Drummer')}
+      </div>
+      <div class="rc-side-heads">
+        <div class="lh">左舷 Left</div>
+        <div class="mh">排</div>
+        <div class="rh">右舷 Right</div>
+      </div>
+    `;
+    for (let r = 1; r <= rows; r++) {
+      const z = ROW_ZONES[r] || { label: '', cls: '' };
+      hullHtml += `
+        <div class="rc-row">
+          ${renderSeatSelectCard(s, `L${r}`, `L${r}`)}
+          <div class="rc-row-num ${z.cls}">
+            <span>${String(r).padStart(2, '0')}</span>
+            <small>${z.label}</small>
+          </div>
+          ${renderSeatSelectCard(s, `R${r}`, `R${r}`)}
+        </div>
+      `;
+      if (rows === 10 && r === 5) {
+        hullHtml += `<div class="rc-divider">前半艇 (1–5排) ▲ ／ ▼ 後半艇 (6–10排)</div>`;
+      }
+    }
+    hullHtml += `
+      <div class="rc-center-seat stern">
+        ${renderSeatSelectCard(s, 'steer', '🧭 舵手位 Steer')}
+      </div>
+      <div class="rc-end-lbl stern">▼ 艇 尾 STERN ▼</div>
+    `;
+    hull.innerHTML = hullHtml;
+
+    // Render Off-Boat Members (not currently seated on the boat)
+    const offboatMembers = store.roster.filter(m => !getMemberSeat(s, m.id));
+    document.getElementById('offboatCountBadge').textContent = `${offboatMembers.length} 人`;
+    const offList = document.getElementById('offboatList');
+    if (offboatMembers.length === 0) {
+      offList.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12.5px;padding:12px;">全部隊員皆已上艇！</div>`;
+    } else {
+      offList.innerHTML = offboatMembers.map(m => renderAttMemberRow(s, m)).join('');
+    }
+
+    // Render Full Attendance List View (auto-synced with boat seats)
+    const q = attSearch.trim().toLowerCase();
+    const filtered = store.roster.filter(m => !q || m.name.toLowerCase().includes(q) || (m.role || '').toLowerCase().includes(q));
+    document.getElementById('attList').innerHTML = filtered.map(m => renderAttMemberRow(s, m)).join('');
+  }
+
+  function renderAttMemberRow(s, m) {
+    const st = s.attendance[m.id] || 'absent';
+    const seat = getMemberSeat(s, m.id);
+    const sideTxt = m.side === 'left' ? '左槳' : m.side === 'right' ? '右槳' : '雙邊';
+    const seatPill = seat ? `<span class="pill pill-info" style="font-size:10.5px;padding:1px 6px;">🛶 ${seatShortLabel(seat)}</span>` : '';
+    return `
+      <div class="att-row st-${st}" data-member="${m.id}">
+        <div class="att-person" data-toggle-member="${m.id}">
+          <div class="att-name">
+            <span>${st === 'present' ? '✅' : st === 'late' ? '⏰' : st === 'leave' ? '📝' : '⬜'}</span>
+            <span>${escapeHtml(m.name)}</span>
+            ${seatPill}
+          </div>
+          <div class="att-sub">${m.gender === 'M' ? '男' : '女'} · ${sideTxt} · ${escapeHtml(m.role || '引擎區')}</div>
+        </div>
+        <div class="att-btns">
+          <button type="button" class="st-btn ${st === 'present' ? 'active-present' : ''}" data-set-st="present">出席</button>
+          <button type="button" class="st-btn ${st === 'late' ? 'active-late' : ''}" data-set-st="late">遲到</button>
+          <button type="button" class="st-btn ${st === 'leave' ? 'active-leave' : ''}" data-set-st="leave">請假</button>
+          <button type="button" class="st-btn ${st === 'absent' ? 'active-absent' : ''}" data-set-st="absent">未到</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderHistoryTab() {
+    // Sort sessions newest first
+    const sorted = [...store.sessions].sort((a, b) => b.date.localeCompare(a.date));
+    let allDist = 0, allAtt = 0, pb200 = Infinity, pb500 = Infinity;
+
+    sorted.forEach(s => {
+      const t = computeSessionTotals(s);
+      const a = getAttendanceCounts(s);
+      allDist += t.totalDist;
+      allAtt += a.activeCount;
+      s.items.forEach(it => {
+        const m = computeItemMetrics(it);
+        if (m.dist === 200 && m.sec > 0 && m.sec < pb200) pb200 = m.sec;
+        if (m.dist === 500 && m.sec > 0 && m.sec < pb500) pb500 = m.sec;
+      });
+    });
+
+    document.getElementById('histTotalSessions').textContent = `${sorted.length} 課`;
+    document.getElementById('histTotalKm').textContent = `${(allDist / 1000).toFixed(2)} km`;
+    document.getElementById('histAvgAtt').textContent = sorted.length > 0 ? `${(allAtt / sorted.length).toFixed(1)} 人` : '0 人';
+    document.getElementById('histPb200').textContent = isFinite(pb200) ? formatSeconds(pb200, true) : '-';
+    document.getElementById('histPb500').textContent = isFinite(pb500) ? formatSeconds(pb500, true) : '-';
+
+    const list = document.getElementById('historyList');
+    if (sorted.length === 0) {
+      list.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:20px;">暫無紀錄</div>`;
+      return;
+    }
+
+    list.innerHTML = sorted.map(s => {
+      const t = computeSessionTotals(s);
+      const a = getAttendanceCounts(s);
+      const isCur = s.id === store.activeSessionId;
+      return `
+        <div class="hist-card ${isCur ? 'current' : ''}">
+          <div class="hist-top">
+            <span class="hist-title">${escapeHtml(s.date)}｜${escapeHtml(s.title || '日常訓練')}</span>
+            <span class="pill ${isCur ? 'pill-info' : 'pill-muted'}">${isCur ? '目前檢視中' : escapeHtml(s.boat)}</span>
+          </div>
+          <div class="hist-chips">
+            <span class="pill pill-ok">✅ 出席 ${a.activeCount} 人</span>
+            <span class="pill pill-info">📏 ${t.totalDist >= 1000 ? (t.totalDist/1000).toFixed(2)+'km' : t.totalDist+'m'}</span>
+            <span class="pill pill-muted">⏱️ ${formatSeconds(t.totalSec)}</span>
+            <span class="pill pill-muted">🥁 ${t.totalStrokes} 槳${t.maxSpm > 0 ? `（高 ${t.maxSpm.toFixed(0)} SPM）` : ''}</span>
+            <span class="pill pill-warn">🌊 ${escapeHtml(s.water)}</span>
+          </div>
+          <div class="hist-actions">
+            <button class="btn-primary btn-sm" data-open-sess="${s.id}">📝 開啟／編輯</button>
+            <button class="btn-wa btn-sm" data-wa-sess="${s.id}">📋 匯出總結</button>
+            <button class="btn-danger-soft btn-sm" data-del-sess="${s.id}">🗑️ 刪除</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderStatsTab() {
+    const range = document.getElementById('statsRange').value;
+    const now = new Date();
+    const curMonth = now.toISOString().slice(0, 7);
+    const cutoff30 = new Date(now.getTime() - 30 * 86400000).toISOString().slice(0, 10);
+
+    const sessions = store.sessions.filter(s => {
+      if (range === 'month') return s.date.startsWith(curMonth);
+      if (range === '30d') return s.date >= cutoff30;
+      return true;
+    });
+
+    const totalS = sessions.length;
+    const rows = store.roster.map(m => {
+      let present = 0, late = 0, leave = 0, lastDate = '-';
+      const seatFreq = {};
+      sessions.forEach(s => {
+        const st = s.attendance[m.id] || 'absent';
+        if (st === 'present') {
+          present++;
+          if (lastDate === '-' || s.date > lastDate) lastDate = s.date;
+        } else if (st === 'late') {
+          late++;
+          if (lastDate === '-' || s.date > lastDate) lastDate = s.date;
+        } else if (st === 'leave') {
+          leave++;
+        }
+        const sid = getMemberSeat(s, m.id);
+        if (sid) seatFreq[sid] = (seatFreq[sid] || 0) + 1;
+      });
+      const topSeat = Object.entries(seatFreq).sort((a, b) => b[1] - a[1])[0];
+      const attended = present + late;
+      const pct = totalS > 0 ? (attended / totalS) * 100 : 0;
+      return { m, present, late, leave, attended, pct, lastDate, topSeat: topSeat ? seatShortLabel(topSeat[0]) : '' };
+    });
+
+    rows.sort((a, b) => b.pct - a.pct || b.attended - a.attended);
+
+    const list = document.getElementById('leaderboardList');
+    if (totalS === 0) {
+      list.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:20px;">此時間範圍內暫無訓練紀錄</div>`;
+      return;
+    }
+
+    list.innerHTML = rows.map((r, idx) => {
+      const sideTxt = r.m.side === 'left' ? '左槳' : r.m.side === 'right' ? '右槳' : '雙邊';
+      return `
+        <div class="lb-row">
+          <div class="lb-top">
+            <div>
+              <strong>#${idx + 1} ${escapeHtml(r.m.name)}</strong>
+              <span style="font-size:11.5px;color:var(--text-muted);margin-left:5px;">${sideTxt} · ${escapeHtml(r.m.role || '')}${r.topSeat ? ` · 常坐 ${r.topSeat}` : ''}</span>
+            </div>
+            <div>
+              <strong style="color:var(--navy);">${r.pct.toFixed(0)}%</strong>
+              <span style="font-size:12px;color:var(--text-muted);">（${r.attended}/${totalS} 課）</span>
+            </div>
+          </div>
+          <div class="lb-bar-track"><div class="lb-bar-fill" style="width:${r.pct}%;"></div></div>
+          <div style="font-size:11.5px;color:var(--text-muted);display:flex;justify-content:space-between;">
+            <span>出席 ${r.present}｜遲到 ${r.late}｜請假 ${r.leave}</span>
+            <span>最近出席：${r.lastDate}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // WhatsApp Summary Builder
+  function generateWhatsAppSummary(session) {
+    const att = getAttendanceCounts(session);
+    const tot = computeSessionTotals(session);
+
+    let lines = [];
+    lines.push(`🐉【標準龍訓練出席與數據總結】`);
+    lines.push(`📅 日期：${session.date}｜📌 ${session.title || '日常訓練'}`);
+    lines.push(`🛶 船型：${session.boat}｜📍 ${session.location || '碼頭'}`);
+    lines.push(`🌊 水文：${session.water}｜🔥 強度 RPE：${session.rpe}/10`);
+    lines.push(`━━━━━━━━━━━━━━━`);
+    lines.push(`✅ 出席人數：${att.activeCount} 人（準時 ${att.present}｜遲到 ${att.late}｜請假 ${att.leave}）`);
+    lines.push(`   左槳 ${att.left}｜右槳 ${att.right}｜雙邊 ${att.both}（男 ${att.male}／女 ${att.female}）`);
+    if (att.attendedMembers.length > 0) {
+      lines.push(`   名單：${att.attendedMembers.map(m => {
+        const sid = getMemberSeat(session, m.id);
+        return sid ? `${m.name}(${seatShortLabel(sid)})` : m.name;
+      }).join('、')}`);
+    }
+    if (session.seats && Object.keys(session.seats).length > 0) {
+      const rows = getRowCount(session);
+      const getName = sid => {
+        const m = store.roster.find(x => x.id === session.seats[sid]);
+        return m ? m.name : '空位';
+      };
+      lines.push(`🛶【當日中龍座位陣型】`);
+      lines.push(`   鼓手：${getName('drummer')} ｜ 舵手：${getName('steer')}`);
+      for (let r = 1; r <= rows; r++) {
+        const ln = getName(`L${r}`);
+        const rn = getName(`R${r}`);
+        if (ln !== '空位' || rn !== '空位') {
+          lines.push(`   ${String(r).padStart(2, '0')}排：${ln} ｜ ${rn}`);
+        }
+      }
+    }
+    lines.push(`━━━━━━━━━━━━━━━`);
+    lines.push(`⚡【訓練項目實錄】`);
+    if (session.items.length === 0) {
+      lines.push(`（尚未記錄訓練項目）`);
+    } else {
+      session.items.forEach((it, idx) => {
+        const m = computeItemMetrics(it);
+        const parts = [];
+        if (it.people) parts.push(`${it.people}人`);
+        if (m.sets > 1) parts.push(`${m.sets}組`);
+        if (m.dist > 0) parts.push(`${m.dist}m`);
+        if (m.sec > 0) parts.push(`時間 ${formatSeconds(m.sec, m.sec < 60)}`);
+        if (m.strokes > 0) parts.push(`${m.strokes}槳`);
+        if (m.spm > 0) parts.push(`${m.spm.toFixed(1)} SPM`);
+        lines.push(`${idx + 1}. ${it.name || '項目'}：${parts.join('｜')}`);
+        const extras = [];
+        if (m.pace500Sec > 0) extras.push(`500m配速 ${formatSeconds(m.pace500Sec, true)}`);
+        if (m.dps > 0) extras.push(`每槳 ${m.dps.toFixed(2)}m`);
+        if (it.note) extras.push(it.note);
+        if (extras.length > 0) lines.push(`   ↳ ${extras.join('｜')}`);
+      });
+    }
+    lines.push(`━━━━━━━━━━━━━━━`);
+    lines.push(`📈 本課總計：總距 ${tot.totalDist >= 1000 ? (tot.totalDist/1000).toFixed(2)+'km' : tot.totalDist+'m'}｜總時間 ${formatSeconds(tot.totalSec)}｜總槳數 ${tot.totalStrokes} 槳`);
+    if (tot.avgSpm > 0) lines.push(`🥁 平均 ${tot.avgSpm.toFixed(1)} SPM｜最高 ${tot.maxSpm.toFixed(1)} SPM`);
+    if (session.notes && session.notes.trim()) {
+      lines.push(`📣 教練備註：${session.notes.trim()}`);
+    }
+    return lines.join('\n');
+  }
+
+  function openWhatsAppForSession(session) {
+    const txt = generateWhatsAppSummary(session);
+    document.getElementById('waTextArea').value = txt;
+    document.getElementById('waModal').classList.add('open');
+    copyToClipboard(txt);
+    showToast('✅ 已複製今日訓練總結！');
+  }
+
+  // Presets
+  function addPresetItem(type) {
+    const s = getActiveSession();
+    const att = getAttendanceCounts(s);
+    const defaultPeople = att.activeCount || 20;
+    const id = 'it_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+
+    const map = {
+      start: { name: '起航練習（Start 15 槳）', people: defaultPeople, sets: 4, distance: 60, timeStr: '0:12', strokes: 15, spm: '', note: '5深拉＋10提速' },
+      '200m': { name: '200m 短途衝刺', people: defaultPeople, sets: 1, distance: 200, timeStr: '0:50', strokes: 68, spm: '', note: '95% 高頻衝刺' },
+      '500m': { name: '500m 標準間歇', people: defaultPeople, sets: 1, distance: 500, timeStr: '2:05', strokes: 150, spm: '', note: '90% 比賽節奏' },
+      '1000m': { name: '1000m 有氧長划', people: defaultPeople, sets: 1, distance: 1000, timeStr: '4:45', strokes: 295, spm: '', note: '75% 長划幅穩頻' },
+      drill: { name: '划水技術鑽研（停槳／單邊）', people: defaultPeople, sets: 1, distance: 400, timeStr: '3:00', strokes: 155, spm: '', note: '52 SPM 抓水定格' },
+      strokes: { name: '固定槳數（30 槳重拉）', people: defaultPeople, sets: 4, distance: 100, timeStr: '0:27', strokes: 30, spm: '', note: '每槳最大化推進' },
+      blank: { name: '新訓練項目', people: defaultPeople, sets: 1, distance: '', timeStr: '', strokes: '', spm: '', note: '' }
+    };
+
+    s.items.push(Object.assign({ id }, map[type] || map.blank));
+    saveStore();
+    renderItemsList();
+    renderDailyTotals();
+    showToast('已加入訓練項目');
+  }
+
+  // Stopwatch & Tap SPM Logic
+  function updateSwFrame() {
+    if (!swRunning) return;
+    const elapsed = swElapsedMs + (performance.now() - swStartTs);
+    document.getElementById('swDisplay').textContent = formatMs(elapsed);
+    swRaf = requestAnimationFrame(updateSwFrame);
+  }
+  function formatMs(ms) {
+    const totalSec = ms / 1000;
+    const mins = Math.floor(totalSec / 60);
+    const rem = totalSec - mins * 60;
+    const whole = Math.floor(rem);
+    const tenths = Math.floor((rem - whole) * 10);
+    return `${String(mins).padStart(2, '0')}:${String(whole).padStart(2, '0')}.${tenths}`;
+  }
+
+  function handleTapSpm() {
+    const now = performance.now();
+    // Reset cadence window if idle > 3.5 seconds
+    if (tapTimes.length > 0 && now - tapTimes[tapTimes.length - 1] > 3500) {
+      tapTimes = [];
+    }
+    tapTimes.push(now);
+    if (tapTimes.length > 6) tapTimes.shift();
+    tapCount++;
+
+    if (tapTimes.length >= 2) {
+      const spanMs = tapTimes[tapTimes.length - 1] - tapTimes[0];
+      const intervals = tapTimes.length - 1;
+      if (spanMs > 0) {
+        measuredSpm = (intervals / (spanMs / 1000)) * 60;
+      }
+    }
+    document.getElementById('spmDisplay').textContent = measuredSpm > 0 ? measuredSpm.toFixed(1) : '0.0';
+    document.getElementById('tapCountDisplay').textContent = `已拍 ${tapCount} 槳`;
+  }
+
+  function resetStopwatch() {
+    swRunning = false;
+    cancelAnimationFrame(swRaf);
+    swElapsedMs = 0;
+    tapTimes = [];
+    tapCount = 0;
+    measuredSpm = 0;
+    document.getElementById('swDisplay').textContent = '00:00.0';
+    document.getElementById('spmDisplay').textContent = '0.0';
+    document.getElementById('tapCountDisplay').textContent = '已拍 0 槳';
+    document.getElementById('btnSwStart').textContent = '▶ 開始計時';
+  }
+
+  // CSV & JSON Exports
+  function exportAttendanceCSV() {
+    const sorted = [...store.sessions].sort((a, b) => a.date.localeCompare(b.date));
+    const header = ['隊員姓名', '慣用槳邊', '角色', '出席次數', '出席率(%)', ...sorted.map(s => `${s.date}(${s.title.slice(0, 6)})`)];
+    const rows = store.roster.map(m => {
+      let attended = 0;
+      const cells = sorted.map(s => {
+        const st = s.attendance[m.id] || 'absent';
+        if (st === 'present' || st === 'late') attended++;
+        const sid = getMemberSeat(s, m.id);
+        const tag = sid ? `(${seatShortLabel(sid)})` : '';
+        return st === 'present' ? `出席${tag}` : st === 'late' ? `遲到${tag}` : st === 'leave' ? '請假' : '';
+      });
+      const pct = sorted.length > 0 ? ((attended / sorted.length) * 100).toFixed(0) : '0';
+      return [m.name, m.side === 'left' ? '左槳' : m.side === 'right' ? '右槳' : '雙邊', m.role || '', attended, `${pct}%`, ...cells];
+    });
+    const csv = '\uFEFF' + [header, ...rows]
+      .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+      .join('\r\n');
+    downloadBlob(csv, `標準龍隊員出席表_${todayStr()}.csv`, 'text/csv;charset=utf-8;');
+    showToast('⬇️ 已匯出出席表 CSV');
+  }
+
+  function exportWorkoutsCSV() {
+    const sorted = [...store.sessions].sort((a, b) => a.date.localeCompare(b.date));
+    const header = ['日期', '訓練主題', '船型', '地點', '水文', '出席人數', '項目名稱', '上艇人數', '組數', '單組距離(m)', '總距離(m)', '單組時間', '單組槳數', '槳頻(SPM)', '500m配速', '每槳走距(m)', '備註'];
+    const rows = [];
+    sorted.forEach(s => {
+      const att = getAttendanceCounts(s);
+      s.items.forEach(it => {
+        const m = computeItemMetrics(it);
+        rows.push([
+          s.date, s.title, s.boat, s.location, s.water, att.activeCount,
+          it.name, it.people, m.sets, m.dist, m.totalDist,
+          it.timeStr, m.strokes, m.spm ? m.spm.toFixed(1) : '',
+          m.pace500Sec ? formatSeconds(m.pace500Sec, true) : '',
+          m.dps ? m.dps.toFixed(2) : '', it.note || ''
+        ]);
+      });
+    });
+    const csv = '\uFEFF' + [header, ...rows]
+      .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+      .join('\r\n');
+    downloadBlob(csv, `標準龍訓練數據明細_${todayStr()}.csv`, 'text/csv;charset=utf-8;');
+    showToast('⬇️ 已匯出訓練明細 CSV');
+  }
+
+  function exportJSON() {
+    downloadBlob(JSON.stringify(store, null, 2), `標準龍訓練日誌備份_${todayStr()}.json`, 'application/json');
+    showToast('⬇️ 已匯出 JSON 完整備份');
+  }
+
+  function importJSON(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!Array.isArray(parsed.sessions)) throw new Error('Invalid');
+        store = parsed;
+        if (!Array.isArray(store.roster) || store.roster.length === 0) store.roster = loadRosterFromSeating();
+        store.activeSessionId = store.sessions[0] ? store.sessions[0].id : null;
+        saveStore();
+        renderAll();
+        showToast(`⬆️ 已還原 ${store.sessions.length} 課訓練紀錄`);
+      } catch (err) {
+        alert('JSON 備份檔案格式不正確');
+      }
+    };
+    reader.readAsText(file, 'UTF-8');
+    e.target.value = '';
+  }
+
+  // Tab Switching
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `pane-${tab}`));
+    document.querySelectorAll('#desktopNav button, #mobileNav button').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    if (tab === 'history') renderHistoryTab();
+    if (tab === 'stats') renderStatsTab();
+    if (tab === 'attendance') renderAttendanceTab();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  // Events
+  function bindEvents() {
+    document.getElementById('desktopNav').addEventListener('click', e => {
+      const btn = e.target.closest('[data-tab]');
+      if (btn) switchTab(btn.dataset.tab);
+    });
+    document.getElementById('mobileNav').addEventListener('click', e => {
+      const btn = e.target.closest('[data-tab]');
+      if (btn) switchTab(btn.dataset.tab);
+    });
+    document.getElementById('btnGoAttendance').addEventListener('click', () => switchTab('attendance'));
+
+    // Session Meta Inputs
+    const bindMeta = (id, key) => {
+      document.getElementById(id).addEventListener('input', e => {
+        const s = getActiveSession();
+        s[key] = e.target.value;
+        saveStore();
+      });
+    };
+    bindMeta('logDate', 'date');
+    bindMeta('metaTitle', 'title');
+    document.getElementById('metaBoat').addEventListener('change', e => {
+      const s = getActiveSession();
+      s.boat = e.target.value;
+      saveStore();
+      renderAttendanceTab();
+    });
+    bindMeta('metaLocation', 'location');
+    bindMeta('metaWater', 'water');
+    bindMeta('metaRpe', 'rpe');
+    bindMeta('metaNotes', 'notes');
+
+    // Session Switcher
+    const createNewAndOpen = () => {
+      const newSess = createBlankSession(todayStr(0));
+      store.sessions.unshift(newSess);
+      store.activeSessionId = newSess.id;
+      saveStore();
+      renderAll();
+      switchTab('log');
+      showToast('✨ 已新開一課空白訓練日誌');
+    };
+    document.getElementById('btnNewSession').addEventListener('click', createNewAndOpen);
+    document.getElementById('btnNewSessionHist').addEventListener('click', createNewAndOpen);
+
+    document.getElementById('btnPrevSession').addEventListener('click', () => {
+      const sorted = [...store.sessions].sort((a, b) => a.date.localeCompare(b.date));
+      const idx = sorted.findIndex(x => x.id === store.activeSessionId);
+      if (idx > 0) {
+        store.activeSessionId = sorted[idx - 1].id;
+        saveStore();
+        renderAll();
+      } else {
+        showToast('已經是最早一課紀錄');
+      }
+    });
+    document.getElementById('btnNextSession').addEventListener('click', () => {
+      const sorted = [...store.sessions].sort((a, b) => a.date.localeCompare(b.date));
+      const idx = sorted.findIndex(x => x.id === store.activeSessionId);
+      if (idx >= 0 && idx < sorted.length - 1) {
+        store.activeSessionId = sorted[idx + 1].id;
+        saveStore();
+        renderAll();
+      } else {
+        showToast('已經是最新一課紀錄');
+      }
+    });
+
+    // Sync active attendance count to all items in current session
+    document.getElementById('btnSyncPeopleToItems').addEventListener('click', () => {
+      const s = getActiveSession();
+      const att = getAttendanceCounts(s);
+      s.items.forEach(it => it.people = att.activeCount);
+      saveStore();
+      renderItemsList();
+      showToast(`已將上艇人數同步為 ${att.activeCount} 人`);
+    });
+
+    // Stopwatch & Tap SPM controls
+    const timerBox = document.getElementById('timerBox');
+    document.getElementById('btnToggleTimer').addEventListener('click', () => {
+      timerBox.style.display = timerBox.style.display === 'none' ? 'flex' : 'none';
+    });
+    document.getElementById('btnCloseTimer').addEventListener('click', () => {
+      timerBox.style.display = 'none';
+    });
+    document.getElementById('btnSwStart').addEventListener('click', () => {
+      if (!swRunning) {
+        swRunning = true;
+        swStartTs = performance.now();
+        document.getElementById('btnSwStart').textContent = '⏸ 暫停';
+        updateSwFrame();
+      } else {
+        swRunning = false;
+        swElapsedMs += (performance.now() - swStartTs);
+        cancelAnimationFrame(swRaf);
+        document.getElementById('btnSwStart').textContent = '▶ 繼續';
+      }
+    });
+    document.getElementById('btnSwReset').addEventListener('click', resetStopwatch);
+    document.getElementById('btnTapSpm').addEventListener('click', handleTapSpm);
+    document.getElementById('btnApplyTimer').addEventListener('click', () => {
+      const elapsedSec = (swRunning ? swElapsedMs + (performance.now() - swStartTs) : swElapsedMs) / 1000;
+      const s = getActiveSession();
+      const att = getAttendanceCounts(s);
+      const id = 'it_' + Date.now().toString(36);
+      s.items.push({
+        id,
+        name: '現場實測計時組',
+        people: att.activeCount || 20,
+        sets: 1,
+        distance: 500,
+        timeStr: elapsedSec > 0 ? formatSeconds(elapsedSec, elapsedSec < 60) : '',
+        strokes: tapCount > 0 ? tapCount : '',
+        spm: measuredSpm > 0 ? measuredSpm.toFixed(1) : '',
+        note: '由現場秒錶／拍頻帶入'
+      });
+      saveStore();
+      renderItemsList();
+      renderDailyTotals();
+      showToast('⬇️ 已將秒錶與實測槳頻填入新項目！');
+    });
+
+    // Presets & Blank Item
+    document.getElementById('presetRow').addEventListener('click', e => {
+      const chip = e.target.closest('[data-preset]');
+      if (chip) addPresetItem(chip.dataset.preset);
+    });
+    document.getElementById('btnAddBlankItem').addEventListener('click', () => addPresetItem('blank'));
+
+    // Item Card Edits (delegated)
+    const itemsList = document.getElementById('itemsList');
+    itemsList.addEventListener('input', e => {
+      const card = e.target.closest('.item-card');
+      if (!card) return;
+      const field = e.target.dataset.field;
+      if (!field) return;
+      const s = getActiveSession();
+      const item = s.items.find(x => x.id === card.dataset.itemId);
+      if (!item) return;
+      item[field] = e.target.value;
+      saveStore();
+
+      // Update live calculated metrics bar without re-rendering inputs (keeps keyboard focus!)
+      const m = computeItemMetrics(item);
+      const row = card.querySelector(`[data-metrics-row="${item.id}"]`);
+      if (row) row.innerHTML = renderItemMetricsHtml(m, getSpmZoneClass(m.spm));
+      const spmInput = card.querySelector('input[data-field="spm"]');
+      if (spmInput && !item.spm) spmInput.placeholder = m.spm > 0 ? m.spm.toFixed(1) : '自動';
+      renderDailyTotals();
+    });
+
+    itemsList.addEventListener('click', e => {
+      const del = e.target.closest('[data-del]');
+      if (del) {
+        const s = getActiveSession();
+        s.items = s.items.filter(x => x.id !== del.dataset.del);
+        saveStore();
+        renderItemsList();
+        renderDailyTotals();
+        return;
+      }
+      const dup = e.target.closest('[data-dup]');
+      if (dup) {
+        const s = getActiveSession();
+        const orig = s.items.find(x => x.id === dup.dataset.dup);
+        if (!orig) return;
+        const copy = Object.assign({}, orig, {
+          id: 'it_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4),
+          name: orig.name + ' (複製)'
+        });
+        s.items.push(copy);
+        saveStore();
+        renderItemsList();
+        renderDailyTotals();
+        showToast('已複製此訓練項目');
+      }
+    });
+
+    // Attendance View Switch & Boat Roll-Call Controls
+    document.getElementById('attViewSwitch').addEventListener('click', e => {
+      const btn = e.target.closest('[data-att-view]');
+      if (!btn) return;
+      attViewMode = btn.dataset.attView;
+      renderAttendanceTab();
+    });
+
+    document.getElementById('boatRollCallHull').addEventListener('change', e => {
+      const sel = e.target.closest('select[data-seat-select]');
+      if (!sel) return;
+      assignSeatRollCall(sel.dataset.seatSelect, sel.value);
+    });
+
+    document.getElementById('boatRollCallHull').addEventListener('click', e => {
+      const lateBtn = e.target.closest('[data-toggle-late]');
+      if (!lateBtn) return;
+      const seatId = lateBtn.dataset.toggleLate;
+      const s = getActiveSession();
+      const mid = s.seats && s.seats[seatId];
+      if (!mid) return;
+      s.attendance[mid] = (s.attendance[mid] === 'late') ? 'present' : 'late';
+      saveStore();
+      renderLogTab();
+      renderAttendanceTab();
+    });
+
+    document.getElementById('btnCopyPrevSeats').addEventListener('click', () => {
+      const cur = getActiveSession();
+      const others = store.sessions
+        .filter(x => x.id !== cur.id && x.seats && Object.keys(x.seats).length > 0)
+        .sort((a, b) => b.date.localeCompare(a.date));
+      if (others.length === 0) {
+        showToast('暫無上一課座位紀錄可複製');
+        return;
+      }
+      cur.seats = Object.assign({}, others[0].seats);
+      // Automatically convert all seated members into present attendance
+      Object.values(cur.seats).forEach(mid => {
+        if (mid && cur.attendance[mid] !== 'late') cur.attendance[mid] = 'present';
+      });
+      saveStore();
+      renderAll();
+      showToast(`⚡ 已複製 ${others[0].date} 座位並自動點名！`);
+    });
+
+    document.getElementById('btnImportBalancerSeats').addEventListener('click', () => {
+      try {
+        const raw = localStorage.getItem(SEATING_STORAGE_KEY);
+        if (!raw) { showToast('排艇位平衡器暫無已儲存陣容'); return; }
+        const parsed = JSON.parse(raw);
+        if (!parsed.seats || Object.keys(parsed.seats).length === 0) {
+          showToast('排艇位平衡器目前為空船');
+          return;
+        }
+        // Sync any missing members from balancer roster
+        if (Array.isArray(parsed.roster)) {
+          const existing = new Set(store.roster.map(m => m.id));
+          parsed.roster.forEach(m => {
+            if (!existing.has(m.id)) {
+              store.roster.push({ id: m.id, name: m.name, gender: m.gender || 'M', side: m.side || 'both', role: m.role || '引擎區' });
+            }
+          });
+        }
+        const cur = getActiveSession();
+        cur.seats = Object.assign({}, parsed.seats);
+        Object.values(cur.seats).forEach(mid => {
+          if (mid && cur.attendance[mid] !== 'late') cur.attendance[mid] = 'present';
+        });
+        saveStore();
+        renderAll();
+        showToast('🔄 已匯入排艇位器陣容並自動轉為出席！');
+      } catch (err) {
+        showToast('讀取排艇位器資料失敗');
+      }
+    });
+
+    document.getElementById('btnClearBoatSeats').addEventListener('click', () => {
+      const s = getActiveSession();
+      const prevSeated = Object.values(s.seats || {});
+      s.seats = {};
+      prevSeated.forEach(mid => {
+        if (s.attendance[mid] === 'present' || s.attendance[mid] === 'late') {
+          s.attendance[mid] = 'absent';
+        }
+      });
+      saveStore();
+      renderLogTab();
+      renderAttendanceTab();
+      showToast('已清空全船座位與對應出席');
+    });
+
+    // Shared Attendance Row Click Handler (for both Off-Boat List and Full List View)
+    function handleAttRowClick(e) {
+      const row = e.target.closest('.att-row');
+      if (!row) return;
+      const memberId = row.dataset.member;
+      const s = getActiveSession();
+      if (!s.seats) s.seats = {};
+
+      const removeSeatIfOff = (st) => {
+        if (st === 'leave' || st === 'absent') {
+          const sid = getMemberSeat(s, memberId);
+          if (sid) delete s.seats[sid];
+        }
+      };
+
+      const stBtn = e.target.closest('[data-set-st]');
+      if (stBtn) {
+        const nextSt = stBtn.dataset.setSt;
+        s.attendance[memberId] = nextSt;
+        removeSeatIfOff(nextSt);
+        saveStore();
+        renderLogTab();
+        renderAttendanceTab();
+        return;
+      }
+      if (e.target.closest('[data-toggle-member]')) {
+        const cur = s.attendance[memberId] || 'absent';
+        const nextSt = (cur === 'present') ? 'absent' : 'present';
+        s.attendance[memberId] = nextSt;
+        removeSeatIfOff(nextSt);
+        saveStore();
+        renderLogTab();
+        renderAttendanceTab();
+      }
+    }
+
+    document.getElementById('offboatList').addEventListener('click', handleAttRowClick);
+    document.getElementById('attList').addEventListener('click', handleAttRowClick);
+
+    // Attendance Controls
+    document.getElementById('attSearch').addEventListener('input', e => {
+      attSearch = e.target.value;
+      renderAttendanceTab();
+    });
+    document.getElementById('btnMarkAllPresent').addEventListener('click', () => {
+      const s = getActiveSession();
+      store.roster.forEach(m => s.attendance[m.id] = 'present');
+      saveStore();
+      renderLogTab();
+      renderAttendanceTab();
+      showToast('✅ 已全選出席');
+    });
+    document.getElementById('btnClearAtt').addEventListener('click', () => {
+      const s = getActiveSession();
+      s.attendance = {};
+      s.seats = {};
+      saveStore();
+      renderLogTab();
+      renderAttendanceTab();
+      showToast('已清空本課點名與座位');
+    });
+    document.getElementById('btnSyncRosterFromSeat').addEventListener('click', () => {
+      const fromSeat = loadRosterFromSeating();
+      const existingIds = new Set(store.roster.map(m => m.id));
+      let added = 0;
+      fromSeat.forEach(m => {
+        if (!existingIds.has(m.id)) {
+          store.roster.push(m);
+          added++;
+        }
+      });
+      saveStore();
+      renderAttendanceTab();
+      showToast(added > 0 ? `🔄 已從排位庫同步新增 ${added} 名隊員` : '名單已與排位庫一致');
+    });
+
+    // Add Member Modal
+    document.getElementById('btnAddMember').addEventListener('click', () => {
+      document.getElementById('newMName').value = '';
+      document.getElementById('memberModal').classList.add('open');
+      setTimeout(() => document.getElementById('newMName').focus(), 50);
+    });
+    document.getElementById('btnSaveNewMember').addEventListener('click', () => {
+      const name = document.getElementById('newMName').value.trim();
+      if (!name) { alert('請輸入隊員姓名'); return; }
+      const newM = {
+        id: 'm_' + Date.now().toString(36),
+        name,
+        gender: document.getElementById('newMGender').value,
+        side: document.getElementById('newMSide').value,
+        role: document.getElementById('newMRole').value
+      };
+      store.roster.push(newM);
+      const s = getActiveSession();
+      s.attendance[newM.id] = 'present';
+      saveStore();
+      renderAll();
+      closeModal('memberModal');
+      showToast(`✅ 已新增「${name}」並標記出席`);
+    });
+
+    // History Actions
+    document.getElementById('historyList').addEventListener('click', e => {
+      const openBtn = e.target.closest('[data-open-sess]');
+      if (openBtn) {
+        store.activeSessionId = openBtn.dataset.openSess;
+        saveStore();
+        renderAll();
+        switchTab('log');
+        return;
+      }
+      const waBtn = e.target.closest('[data-wa-sess]');
+      if (waBtn) {
+        const sess = store.sessions.find(x => x.id === waBtn.dataset.waSess);
+        if (sess) openWhatsAppForSession(sess);
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-sess]');
+      if (delBtn) {
+        if (!confirm('確定刪除此課訓練紀錄？')) return;
+        store.sessions = store.sessions.filter(x => x.id !== delBtn.dataset.delSess);
+        if (store.activeSessionId === delBtn.dataset.delSess) {
+          store.activeSessionId = store.sessions[0] ? store.sessions[0].id : null;
+        }
+        saveStore();
+        renderAll();
+        showToast('已刪除該課紀錄');
+      }
+    });
+
+    // Stats & Exports
+    document.getElementById('statsRange').addEventListener('change', renderStatsTab);
+    document.getElementById('btnExportWA').addEventListener('click', () => openWhatsAppForSession(getActiveSession()));
+    document.getElementById('btnExportWABottom').addEventListener('click', () => openWhatsAppForSession(getActiveSession()));
+    document.getElementById('btnCopyWaModal').addEventListener('click', () => {
+      copyToClipboard(document.getElementById('waTextArea').value);
+      showToast('✅ 已複製文字！');
+    });
+    if (navigator.share) {
+      const shareBtn = document.getElementById('btnShareWaNative');
+      shareBtn.style.display = 'inline-flex';
+      shareBtn.addEventListener('click', () => {
+        navigator.share({
+          title: '標準龍訓練總結',
+          text: document.getElementById('waTextArea').value
+        }).catch(() => {});
+      });
+    }
+
+    document.getElementById('btnExportAttCSV').addEventListener('click', exportAttendanceCSV);
+    document.getElementById('btnExportWorkCSV').addEventListener('click', exportWorkoutsCSV);
+    document.getElementById('btnExportJSON').addEventListener('click', exportJSON);
+    document.getElementById('btnImportJSON').addEventListener('click', () => document.getElementById('fileImportJSON').click());
+    document.getElementById('fileImportJSON').addEventListener('change', importJSON);
+
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.addEventListener('click', e => {
+        if (e.target === bd) bd.classList.remove('open');
+      });
+    });
+  }
+
+  // Utilities
+  function downloadBlob(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function copyToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  }
+  function escapeHtml(str) {
+    return String(str === null || str === undefined ? '' : str).replace(/[&<>"']/g, s => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[s]));
+  }
+  function escapeAttr(str) {
+    return escapeHtml(str).replace(/\n/g, ' ');
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  window.closeModal = function(id) {
+    document.getElementById(id).classList.remove('open');
+  };
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  loadStore();
+  bindEvents();
+  renderAll();
+})();
+</script>
+</body>
+</html>
