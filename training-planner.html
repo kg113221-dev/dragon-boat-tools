@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="標準龍課表">
+<link rel="manifest" href="manifest.json">
+<title>標準龍（20人）賽季訓練課表與槳頻規劃器</title>
+<style>
+  :root {
+    --navy: #0b1f3a;
+    --navy-light: #16335b;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --border-soft: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --p1: #0d9488; --p1-bg: #f0fdfa; --p1-border: #99f6e4;
+    --p2: #2563eb; --p2-bg: #eff6ff; --p2-border: #bfdbfe;
+    --p3: #ea580c; --p3-bg: #fff7ed; --p3-border: #fed7aa;
+    --p4: #7c3aed; --p4-bg: #f5f3ff; --p4-border: #ddd6fe;
+    --wa: #16a34a;
+    --radius: 12px;
+    --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "PingFang HK", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 50px;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: #fff;
+    padding: 14px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+  }
+  .header-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: rgba(255, 255, 255, 0.14);
+    display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+  }
+  .brand h1 { margin: 0; font-size: 18px; font-weight: 700; }
+  .brand .sub { font-size: 12px; color: #cbd5e1; }
+
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  button {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  button:active { transform: scale(0.97); }
+  .btn-wa { background: var(--wa); color: #fff; }
+  .btn-wa:hover { background: #15803d; }
+  .btn-print { background: #0284c7; color: #fff; }
+  .btn-print:hover { background: #0369a1; }
+  .btn-ghost { background: rgba(255, 255, 255, 0.15); color: #fff; }
+  .btn-ghost:hover { background: rgba(255, 255, 255, 0.25); }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-danger-sm { background: #fee2e2; color: #b91c1c; padding: 4px 8px; font-size: 12px; }
+  .btn-danger-sm:hover { background: #fecaca; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  .container {
+    max-width: 1320px;
+    margin: 16px auto;
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-soft);
+    background: #fafcff;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title { margin: 0; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .card-body { padding: 14px 16px; }
+
+  /* Config Grid */
+  .config-grid {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr 1fr 1fr;
+    gap: 14px;
+    align-items: end;
+  }
+  .field-group { display: flex; flex-direction: column; gap: 6px; }
+  .field-group label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+
+  .seg-group {
+    display: flex;
+    background: #f1f5f9;
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+    border: 1px solid var(--border-soft);
+  }
+  .seg-btn {
+    flex: 1;
+    justify-content: center;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 7px 8px;
+    font-size: 12.5px;
+    border-radius: 7px;
+  }
+  .seg-btn.active {
+    background: var(--navy);
+    color: #fff;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.2);
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .slider-row input[type="range"] { flex: 1; accent-color: var(--navy); cursor: pointer; }
+  .weeks-badge {
+    min-width: 60px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--navy);
+    background: #e0f2fe;
+    padding: 4px 8px;
+    border-radius: 8px;
+  }
+
+  input[type="text"], input[type="date"], input[type="time"], select, textarea {
+    font-family: inherit;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+  }
+
+  /* Periodization Timeline */
+  .phase-bar {
+    display: flex;
+    border-radius: 10px;
+    overflow: hidden;
+    height: 44px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border-soft);
+  }
+  .phase-seg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 2px 6px;
+    text-align: center;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .phase-seg small { font-weight: 500; font-size: 10.5px; opacity: 0.92; }
+  .phase-seg.p1 { background: var(--p1); }
+  .phase-seg.p2 { background: var(--p2); }
+  .phase-seg.p3 { background: var(--p3); }
+  .phase-seg.p4 { background: var(--p4); }
+
+  .week-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .week-btn {
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border-soft);
+    background: #fff;
+    color: var(--text);
+    font-size: 12.5px;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 66px;
+  }
+  .week-btn .w-sub { font-size: 10px; font-weight: 600; opacity: 0.85; }
+  .week-btn.p1 { border-top: 3px solid var(--p1); }
+  .week-btn.p2 { border-top: 3px solid var(--p2); }
+  .week-btn.p3 { border-top: 3px solid var(--p3); }
+  .week-btn.p4 { border-top: 3px solid var(--p4); }
+  .week-btn.active.p1 { background: var(--p1); color: #fff; border-color: var(--p1); }
+  .week-btn.active.p2 { background: var(--p2); color: #fff; border-color: var(--p2); }
+  .week-btn.active.p3 { background: var(--p3); color: #fff; border-color: var(--p3); }
+  .week-btn.active.p4 { background: var(--p4); color: #fff; border-color: var(--p4); }
+
+  /* SPM Reference Collapsible */
+  .spm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .spm-table th, .spm-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-soft);
+    text-align: left;
+  }
+  .spm-table th { background: #f8fafc; color: var(--text-muted); font-weight: 700; }
+
+  .zone-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .z1 { background: #e0f2fe; color: #0369a1; }
+  .z2 { background: #ccfbf1; color: #0f766e; }
+  .z3 { background: #dbeafe; color: #1d4ed8; }
+  .z4 { background: #ffedd5; color: #c2410c; }
+  .z5 { background: #fee2e2; color: #b91c1c; }
+
+  /* Workspace Grid */
+  .workspace-grid {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* Left Sidebar: Week Overview & Dock Info */
+  .side-stack { display: flex; flex-direction: column; gap: 14px; }
+
+  .session-nav { display: flex; flex-direction: column; gap: 6px; }
+  .session-nav-btn {
+    width: 100%;
+    justify-content: space-between;
+    text-align: left;
+    padding: 10px 12px;
+    border: 1px solid var(--border-soft);
+    background: #fff;
+    color: var(--text);
+    border-radius: 9px;
+  }
+  .session-nav-btn:hover { background: #f8fafc; }
+  .session-nav-btn.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+  .session-nav-btn .s-type {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-weight: 700;
+  }
+  .s-type-water { background: #dbeafe; color: #1d4ed8; }
+  .s-type-dry { background: #fef3c7; color: #b45309; }
+  .session-nav-btn.active .s-type { background: rgba(255, 255, 255, 0.2); color: #fff; }
+
+  .dock-form { display: flex; flex-direction: column; gap: 9px; }
+  .dock-form label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px; }
+
+  /* Main Session Editor */
+  .phase-banner {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .phase-banner.p1 { background: var(--p1-bg); border: 1px solid var(--p1-border); color: #115e59; }
+  .phase-banner.p2 { background: var(--p2-bg); border: 1px solid var(--p2-border); color: #1e40af; }
+  .phase-banner.p3 { background: var(--p3-bg); border: 1px solid var(--p3-border); color: #9a3412; }
+  .phase-banner.p4 { background: var(--p4-bg); border: 1px solid var(--p4-border); color: #5b21b6; }
+
+  .section-block {
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 13px 14px;
+    margin-bottom: 12px;
+    background: #fff;
+  }
+  .section-block-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .section-block-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .editable-input {
+    width: 100%;
+    border: 1px solid var(--border-soft);
+    background: #f8fafc;
+    border-radius: 7px;
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+  .editable-input:focus { background: #fff; border-color: #2563eb; }
+
+  .drill-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+  }
+  .drill-chip {
+    font-size: 11.5px;
+    padding: 4px 8px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .drill-chip:hover { background: #dbeafe; }
+
+  /* Editable Data Table */
+  .edit-table-wrap { overflow-x: auto; }
+  .edit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    table-layout: fixed;
+    min-width: 540px;
+  }
+  .edit-table th {
+    background: #f8fafc;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 7px;
+    border-bottom: 2px solid var(--border-soft);
+    text-align: left;
+  }
+  .edit-table td {
+    padding: 6px 5px;
+    border-bottom: 1px solid var(--border-soft);
+    vertical-align: middle;
+  }
+  .edit-table input, .edit-table select {
+    width: 100%;
+    padding: 6px 7px;
+    font-size: 12.5px;
+    border: 1px solid var(--border-soft);
+    background: #f8fafc;
+  }
+  .edit-table input:focus, .edit-table select:focus { background: #fff; border-color: #2563eb; }
+
+  .two-col-edit {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .edited-tag {
+    font-size: 11px;
+    font-weight: 700;
+    background: #fef3c7;
+    color: #b45309;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid #fde68a;
+  }
+
+  /* Modal & Toast */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; width: 100%; max-width: 580px;
+    max-height: 90vh; overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+  }
+  .modal-header {
+    padding: 14px 16px; border-bottom: 1px solid var(--border-soft);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal-header h3 { margin: 0; font-size: 16px; }
+  .modal-body { padding: 16px; overflow-y: auto; }
+  .modal-footer {
+    padding: 12px 16px; border-top: 1px solid var(--border-soft);
+    display: flex; justify-content: flex-end; gap: 8px; background: #f8fafc;
+  }
+  .wa-textarea {
+    width: 100%; min-height: 360px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px; line-height: 1.55; background: #f8fafc; resize: vertical;
+  }
+
+  .toast {
+    position: fixed; top: 76px; right: 18px;
+    background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    z-index: 100; opacity: 0; transform: translateY(-10px); pointer-events: none;
+    transition: all 0.22s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .del-lbl { display: none; }
+
+  /* Mobile Bottom Action Bar */
+  .mobile-action-bar {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+    z-index: 45;
+    box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+  }
+  .mobile-action-bar button {
+    flex: 1;
+    justify-content: center;
+    padding: 10px 6px;
+    font-size: 12.5px;
+  }
+
+  /* Print-only container (populated before print) */
+  #printArea { display: none; }
+
+  @media (max-width: 980px) {
+    .config-grid { grid-template-columns: 1fr 1fr; }
+    .workspace-grid { grid-template-columns: 1fr; }
+    .two-col-edit { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    body { padding-bottom: 84px; }
+    header { position: static; padding: 12px 14px; }
+    .brand h1 { font-size: 16px; }
+    .brand .sub { font-size: 11px; }
+    .header-actions { display: none; }
+    .mobile-action-bar { display: flex; }
+    .container { padding: 0 10px; gap: 12px; margin-top: 10px; }
+    .card-header { padding: 10px 12px; }
+    .card-body { padding: 12px; }
+    .config-grid { grid-template-columns: 1fr; gap: 12px; }
+    .seg-group { flex-wrap: wrap; }
+    .seg-btn { font-size: 12px; padding: 8px 6px; min-width: 72px; white-space: normal; line-height: 1.25; }
+    input[type="text"], input[type="date"], input[type="time"], select, textarea {
+      font-size: 16px;
+    }
+    .phase-bar { height: 38px; }
+    .phase-seg { font-size: 10.5px; padding: 2px 3px; }
+    .phase-seg small { font-size: 9.5px; }
+    .week-strip {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+    }
+    .week-btn { flex-shrink: 0; min-width: 62px; }
+
+    /* Transform editable tables into clean mobile stacked cards (zero horizontal scroll!) */
+    .edit-table-wrap { overflow-x: visible; }
+    .edit-table { min-width: 0; table-layout: auto; display: block; }
+    .edit-table thead { display: none; }
+    .edit-table tbody { display: flex; flex-direction: column; gap: 10px; }
+    .edit-table tr {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+    }
+    .edit-table td {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 0;
+      border: none;
+    }
+    .edit-table td[data-label]::before {
+      content: attr(data-label);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .edit-table td.td-del {
+      align-items: flex-end;
+      margin-top: 2px;
+    }
+    .del-lbl { display: inline; }
+    .edit-table input, .edit-table select {
+      background: #fff;
+      font-size: 15px;
+      padding: 8px 9px;
+    }
+  }
+
+  /* Print Styles for Waterproof Boat Sheet / PDF */
+  @media print {
+    body { background: #fff; padding: 0; color: #000; }
+    header, .container, .modal-backdrop, .toast, .mobile-action-bar { display: none !important; }
+    #printArea {
+      display: block !important;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .print-page {
+      page-break-after: always;
+      padding: 6mm 4mm;
+    }
+    .print-page:last-child { page-break-after: auto; }
+    .print-header {
+      border-bottom: 2px solid #000;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .print-header h2 { margin: 0; font-size: 18px; }
+    .print-meta {
+      background: #f1f5f9;
+      border: 1px solid #94a3b8;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .print-section { margin-bottom: 10px; }
+    .print-section h4 {
+      margin: 0 0 4px;
+      font-size: 13px;
+      background: #e2e8f0;
+      padding: 3px 8px;
+      border-left: 4px solid #0f172a;
+    }
+    .print-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 4px;
+    }
+    .print-table th, .print-table td {
+      border: 1px solid #334155;
+      padding: 5px 7px;
+      text-align: left;
+    }
+    .print-table th { background: #f1f5f9; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">⏱️</div>
+      <div>
+        <h1>標準龍（20人）賽季訓練課表與槳頻規劃器</h1>
+        <div class="sub">Standard Boat Periodization &amp; SPM Planner｜水上間歇 × 陸地體能 × 碼頭通知</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-ghost" id="btnToggleSpmRef">📊 預設 SPM 區間表</button>
+      <button class="btn-wa" id="btnExportWA">📋 匯出 WhatsApp 通知</button>
+      <button class="btn-print" id="btnPrintDay">🖨️ 列印當日 PDF</button>
+      <button class="btn-ghost" id="btnPrintWeek">🖨️ 列印整週 PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Parameter Configuration Card -->
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">⚙️ 賽季參數設定</h2>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span style="font-size:12px;color:var(--text-muted);" id="configSummaryText">500m 標準直道｜12 週｜每週 2 課水 + 2 課陸地</span>
+        <button class="btn-outline btn-sm" id="btnResetAllEdits" title="清除全部自訂修改並依參數重新生成">↺ 重設全部自訂</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="config-grid">
+        <div class="field-group">
+          <label>目標比賽距離</label>
+          <div class="seg-group" id="distSelector">
+            <button class="seg-btn" data-dist="200m">200m 短途衝刺</button>
+            <button class="seg-btn active" data-dist="500m">500m 標準直道</button>
+            <button class="seg-btn" data-dist="long">1000m–2000m 繞標長途</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>距離比賽剩餘週數（4–16 週）</label>
+          <div class="slider-row">
+            <input type="range" id="weeksSlider" min="4" max="16" value="12" step="1">
+            <span class="weeks-badge" id="weeksDisplay">12 週</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>每週練水日數</label>
+          <div class="seg-group" id="waterDaysSelector">
+            <button class="seg-btn" data-val="1">1 課</button>
+            <button class="seg-btn active" data-val="2">2 課</button>
+            <button class="seg-btn" data-val="3">3 課</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>每週陸地體能日數</label>
+          <div class="seg-group" id="dryDaysSelector">
+            <button class="seg-btn" data-val="0">0 課</button>
+            <button class="seg-btn" data-val="1">1 課</button>
+            <button class="seg-btn active" data-val="2">2 課</button>
+            <button class="seg-btn" data-val="3">3 課</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Collapsible Standard Boat SPM Zones Reference -->
+  <section class="card" id="spmRefCard" style="display:none;">
+    <div class="card-header">
+      <h2 class="card-title">📈 標準龍（20人）5 級預設槳頻區間（SPM）速查表</h2>
+      <button class="btn-outline btn-sm" id="btnCloseSpmRef">收合</button>
+    </div>
+    <div class="card-body" style="padding:0;overflow-x:auto;">
+      <table class="spm-table">
+        <thead>
+          <tr>
+            <th>區間</th>
+            <th>名稱</th>
+            <th>目標槳頻 (SPM)</th>
+            <th>發力百分比</th>
+            <th>標準龍實戰與生理目的</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="zone-pill z1">Z1</span></td>
+            <td><strong>技術／長划幅區</strong></td>
+            <td><strong>50 – 58 SPM</strong></td>
+            <td>60 – 70%</td>
+            <td>抓水（Catch）定格、全船 20 人同步、提升每槳走距（DPS）</td>
+          </tr>
+          <tr>
+            <td><span class="zone-pill z2">Z2</span></td>
+            <td><strong>有氧基礎／長途巡航</strong></td>
+            <td><strong>58 – 66 SPM</strong></td>
+            <td>70 – 80%</td>
+            <td>有氧底座、1000m–2000m 穩定巡航節奏</td>
+          </tr>
+          <tr>
+            <td><span class="zone-pill z3">Z3</span></td>
+            <td><strong>專項力量／500m 巡航</strong></td>
+            <td><strong>66 – 74 SPM</strong></td>
+            <td>80 – 90%</td>
+            <td>重水拉推、中距離力量耐力、500m 主賽段力量節奏</td>
+          </tr>
+          <tr>
+            <td><span class="zone-pill z4">Z4</span></td>
+            <td><strong>高頻衝刺／比賽加速</strong></td>
+            <td><strong>74 – 84 SPM</strong></td>
+            <td>90 – 95%</td>
+            <td>200m 巡航、500m 末段加速、無氧乳酸耐受</td>
+          </tr>
+          <tr>
+            <td><span class="zone-pill z5">Z5</span></td>
+            <td><strong>極限起航／衝線爆發</strong></td>
+            <td><strong>84 – 95+ SPM</strong></td>
+            <td>95 – 100%</td>
+            <td>起航前 10–15 槳啟動提速、最後 10 槳衝線（Finish）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Periodization Timeline Card -->
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">📅 自動週期編排時間軸（點擊週次查看及編輯課表）</h2>
+      <span style="font-size:12px;color:var(--text-muted);" id="phaseSplitSummary"></span>
+    </div>
+    <div class="card-body">
+      <div class="phase-bar" id="phaseBar"></div>
+      <div class="week-strip" id="weekStrip"></div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div class="workspace-grid">
+    <!-- Left Sidebar -->
+    <aside class="side-stack">
+      <section class="card">
+        <div class="card-header">
+          <h3 class="card-title" id="weekNavTitle">第 1 週課次</h3>
+        </div>
+        <div class="card-body">
+          <div class="session-nav" id="sessionNav"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h3 class="card-title">📍 碼頭練水通知欄位</h3>
+        </div>
+        <div class="card-body">
+          <div class="dock-form">
+            <label>隊伍名稱
+              <input type="text" id="dockTeam" placeholder="例：標準龍 A 隊">
+            </label>
+            <label>訓練日期
+              <input type="date" id="dockDate">
+            </label>
+            <label>集合時間
+              <input type="time" id="dockTime" value="07:30">
+            </label>
+            <label>碼頭地點
+              <input type="text" id="dockLocation" placeholder="例：沙田城門河石門碼頭">
+            </label>
+            <label>教練備註／裝備提醒
+              <textarea id="dockNotes" rows="3" placeholder="例：準時落艇熱身，自備防曬、1.5L水及替換衫"></textarea>
+            </label>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Main Editor -->
+    <section class="card" id="sessionEditorCard">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h2 class="card-title" id="editorHeading">水上課表編輯</h2>
+          <span class="edited-tag" id="editedBadge" style="display:none;">✏️ 已現場微調</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-outline btn-sm" id="btnRestoreSession">↺ 還原此課預設</button>
+          <button class="btn-wa btn-sm" id="btnExportWAInline">📋 複製此課 WhatsApp</button>
+        </div>
+      </div>
+      <div class="card-body" id="sessionEditorBody"></div>
+    </section>
+  </div>
+</div>
+
+<!-- Mobile Bottom Action Bar -->
+<nav class="mobile-action-bar">
+  <button class="btn-outline" id="btnMobSpm">📊 SPM表</button>
+  <button class="btn-wa" id="btnMobWA">📋 WhatsApp</button>
+  <button class="btn-print" id="btnMobPrint">🖨️ 存 PDF</button>
+</nav>
+
+<!-- Print Output Container -->
+<div id="printArea"></div>
+
+<!-- WhatsApp Preview Modal -->
+<div class="modal-backdrop" id="waModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📋 WhatsApp 練水通知格式</h3>
+      <button class="btn-outline btn-sm" onclick="closeModal('waModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 8px;">已整合集合時間、碼頭地點、熱身與課表摘要，可直接貼落隊員群組（亦可於此框最後微調）：</p>
+      <textarea id="waTextArea" class="wa-textarea"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('waModal')">關閉</button>
+      <button class="btn-primary" id="btnShareWaNative" style="display:none;">📤 手機直接分享</button>
+      <button class="btn-wa" id="btnCopyWaModal">📋 複製通知文字</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'dragon_boat_training_planner_v1';
+
+  const PHASES = {
+    1: {
+      id: 1, key: 'p1', name: '基礎動作與有氧期', short: '期1 基礎有氧',
+      focus: '建立全船 20 人插水同步（Timing）、完整拉水軌跡、長划幅（DPS）及有氧基礎。',
+      drySpec: '肌耐力建立（3組 × 12–15下，組休 60s）'
+    },
+    2: {
+      id: 2, key: 'p2', name: '專項力量與拉水期', short: '期2 力量拉水',
+      focus: '提升單槳掛水阻力感（Heavy Catch）、中距離力量耐力與乳酸閾值。',
+      drySpec: '最大力量期（4組 × 6–8下，組休 90–120s）'
+    },
+    3: {
+      id: 3, key: 'p3', name: '高槳頻無氧衝刺期', short: '期3 高頻衝刺',
+      focus: '突破比賽目標配速（Race Pace）、高槳頻轉換穩定性、起航 10–15 槳銜接與衝線。',
+      drySpec: '爆發力轉換（4組 × 5–6下高速向心，組休 90–120s）'
+    },
+    4: {
+      id: 4, key: 'p4', name: '賽前減量調整期（Tapering）', short: '期4 賽前減量',
+      focus: '總量減 40–50% 促進超補償恢復，保留短距高頻起航銳度與比賽日模擬節奏。',
+      drySpec: '減量神經激活（2組 × 5下輕中重量快推，組休 90s）'
+    }
+  };
+
+  const DRILL_LIBRARY = [
+    '單邊划（左10槳／右10槳交替，控艇平衡）',
+    '停槳定格（Catch 抓水入水點定格 2 秒，檢查全船插水角）',
+    '出水定格（Exit 提槳定格 1 秒，消除拖水與尾水花）',
+    '超低頻長划幅（50–54 SPM，極大化每槳滑行距離 DPS）',
+    '1-2-3 聽鼓同步插水（全船 20 人閉眼／聽口令統一入水）',
+    '無聲入水練習（靜音抓水，減少拍水浪費能量）',
+    '過標壓槳轉向與出彎 10 槳再加速（繞標長途專屬）'
+  ];
+
+  const DIST_LABELS = {
+    '200m': '200m 短途衝刺',
+    '500m': '500m 標準直道',
+    'long': '1000m–2000m 繞標長途'
+  };
+
+  let appState = {
+    config: {
+      distance: '500m',
+      weeks: 12,
+      waterDays: 2,
+      dryDays: 2
+    },
+    dock: {
+      team: '標準龍 A 隊',
+      date: new Date().toISOString().slice(0, 10),
+      time: '07:30',
+      location: '沙田城門河石門碼頭',
+      notes: '請提前 10 分鐘到達碼頭集合，自備防曬、1.5L 水、防滑水鞋及替換衫。'
+    },
+    selectedWeek: 1,
+    selectedSessionKey: 'W1_water_1',
+    overrides: {} // key -> custom session object
+  };
+
+  // Periodization algorithm (matches approved plan)
+  function computePhaseDistribution(totalWeeks) {
+    const w4 = totalWeeks <= 7 ? 1 : 2;
+    const rem = totalWeeks - w4;
+    let w1 = Math.max(1, Math.round(rem * 0.35));
+    let w2 = Math.max(1, Math.round(rem * 0.33));
+    let w3 = rem - w1 - w2;
+    if (w3 < 1) {
+      w3 = 1;
+      if (w2 > 1) w2--;
+      else if (w1 > 1) w1--;
+    }
+    const counts = { 1: w1, 2: w2, 3: w3, 4: w4 };
+    const weekToPhase = [];
+    for (let p = 1; p <= 4; p++) {
+      for (let i = 0; i < counts[p]; i++) {
+        weekToPhase.push({
+          week: weekToPhase.length + 1,
+          phaseId: p,
+          weekInPhase: i + 1,
+          phaseTotal: counts[p]
+        });
+      }
+    }
+    return { counts, weekToPhase };
+  }
+
+  // Classify SPM text into Z1–Z5 badge
+  function getSpmZone(spmText) {
+    const nums = String(spmText).match(/\d+/g);
+    if (!nums) return { cls: 'z2', label: 'Z2' };
+    const vals = nums.map(Number);
+    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+    if (avg < 58) return { cls: 'z1', label: 'Z1 技術' };
+    if (avg < 66) return { cls: 'z2', label: 'Z2 有氧' };
+    if (avg < 74) return { cls: 'z3', label: 'Z3 力量' };
+    if (avg < 84) return { cls: 'z4', label: 'Z4 高頻' };
+    return { cls: 'z5', label: 'Z5 爆發' };
+  }
+
+  // Generate Default Water Session tailored to Distance × Phase × SessionIndex
+  function generateWaterSession(weekInfo, sessionIdx, waterTotal, distance) {
+    const p = weekInfo.phaseId;
+    const isProgressive = weekInfo.weekInPhase >= 2;
+    const distName = DIST_LABELS[distance];
+
+    // Session role label
+    let theme = '綜合主課';
+    if (waterTotal === 2) {
+      theme = sessionIdx === 1 ? '技術同步＋有氧/拉水耐力' : '專項強度間歇＋起航配速';
+    } else if (waterTotal === 3) {
+      theme = sessionIdx === 1 ? '技術鑽研＋有氧耐力基礎'
+        : sessionIdx === 2 ? '專項力量拉水／閾值間歇'
+        : '高頻速度衝刺＋模擬賽段';
+    }
+
+    const warmup = [
+      '00–05 分鐘：動態關節熱身（肩胛繞環、胸椎旋轉、髖屈展、手腕腳踝）',
+      '05–11 分鐘：橡筋帶激活（直臂下壓喚醒背闊肌、肩袖外旋、側向核心抗旋轉）',
+      '11–15 分鐘：下肢深蹲喚醒、當日課表目標與 20 人船位配重簡報'
+    ].join('\n');
+
+    // Drills by phase & distance
+    let drills = [];
+    if (p === 1) {
+      drills = [
+        '單邊划（左10槳／右10槳 × 3組，感受 20 人艇身橫向平衡）',
+        '停槳定格（Catch 抓水點定格 2 秒 × 20 槳 × 2組，統一入水角度）',
+        '超低頻長划幅（52–56 SPM 連續 3 分鐘，放大每槳走距 DPS）'
+      ];
+    } else if (p === 2) {
+      drills = [
+        '重水深插抓水練習（56–60 SPM 強調前段前伸與腿部蹬板發力）',
+        '出水定格（Exit 提槳乾脆利落，減少尾水拖泥帶水）',
+        distance === 'long'
+          ? '過標壓槳轉向配合舵手口令演練（出彎即時 10 槳提速）'
+          : '1-2-3 聽鼓同步變頻（由 60 → 68 SPM 保持全船整齊）'
+      ];
+    } else if (p === 3) {
+      drills = [
+        '快速提頻轉換（30 秒 64 SPM 無縫切換至 78+ SPM，不縮短前半划幅）',
+        '單邊平衡微調（左5／右5，確保高頻下艇身不左右搖晃）',
+        distance === 'long'
+          ? '賽速過標緊貼浮標轉向＋出彎 15 槳無氧再加速'
+          : '10 槳高頻爆發定型（保持上半身穩定、核心鎖緊）'
+      ];
+    } else {
+      drills = [
+        '輕量長划幅找水感（54–58 SPM 喚醒 20 人整體同步節奏）',
+        '聽鼓手指令反應練習（模擬賽道起點線對齊與開槍反應）'
+      ];
+    }
+
+    // Main intervals matrix (Distance × Phase × Session variant)
+    let intervals = [];
+    const isEnduranceDay = (waterTotal >= 2 && sessionIdx === 1);
+
+    if (distance === '200m') {
+      if (p === 1) {
+        intervals = isEnduranceDay
+          ? [
+              { set: '4 × 3 分鐘', spm: '58–62', power: '75%', rest: '2 分鐘', note: '長划幅有氧建立，全船 20 人同步抓水' },
+              { set: '4 × 1 分鐘', spm: '64–68', power: '80%', rest: '90 秒', note: '略提頻但維持插水深度' }
+            ]
+          : [
+              { set: `${isProgressive ? 7 : 6} × 1.5 分鐘`, spm: '60–64', power: '75–80%', rest: '90 秒', note: '穩定節奏，建立 200m 力量底座' },
+              { set: '4 × 30 秒', spm: '70–74', power: '85%', rest: '90 秒', note: '初探高頻而不散亂' }
+            ];
+      } else if (p === 2) {
+        intervals = isEnduranceDay
+          ? [
+              { set: '6 × 200m', spm: '66–72', power: '85%', rest: '2 分鐘', note: '重水拉推，專注前 100m 加速推進感' },
+              { set: '4 × 100m', spm: '74–78', power: '90%', rest: '2 分鐘', note: '高強度拉水輸出' }
+            ]
+          : [
+              { set: `${isProgressive ? 9 : 8} × 150m`, spm: '68–76', power: '85–90%', rest: '2 分鐘', note: '專項力量拉水，引擎區 4–7 排全力頂板' },
+              { set: '3 × 100m', spm: '76–80', power: '92%', rest: '2.5 分鐘', note: '強迫維持長划幅＋高發力' }
+            ];
+      } else if (p === 3) {
+        intervals = isEnduranceDay
+          ? [
+              { set: '6 × 150m', spm: '78–84', power: '92–95%', rest: '3 分鐘', note: '高槳頻巡航耐乳酸訓練' },
+              { set: '4 × 80m', spm: '84–90', power: '98%', rest: '3 分鐘', note: '極限速度刺激' }
+            ]
+          : [
+              { set: `${isProgressive ? 6 : 5} × 200m 模擬賽`, spm: '78–88', power: '95–100%', rest: '3.5–4 分鐘', note: '完整 200m 戰術：起航→高頻巡航→最後 50m 衝線' }
+            ];
+      } else {
+        intervals = [
+          { set: '4 × 100m 銳度起航', spm: '80–90', power: '95%', rest: '4 分鐘', note: '減量保銳度，強調前 15 槳瞬間提速與艇身起水' },
+          { set: '1 × 200m 全程模擬', spm: '82–88', power: '95%', rest: '充足恢復', note: '賽前模擬發令與鼓手 Call-Up 配合' }
+        ];
+      }
+    } else if (distance === '500m') {
+      if (p === 1) {
+        intervals = isEnduranceDay
+          ? [
+              { set: `${isProgressive ? 5 : 4} × 5 分鐘`, spm: '58–64', power: '70–80%', rest: '2 分鐘', note: '標準龍有氧耐力主課，穩定全船滑行節奏' }
+            ]
+          : [
+              { set: '6 × 3 分鐘', spm: '60–66', power: '75–80%', rest: '90 秒', note: '中段穩頻建立，避免領槳愈划愈快' },
+              { set: '3 × 1 分鐘', spm: '68–72', power: '85%', rest: '90 秒', note: '模擬中段提速過渡' }
+            ];
+      } else if (p === 2) {
+        intervals = isEnduranceDay
+          ? [
+              { set: '5 × 400m', spm: '64–70', power: '82–85%', rest: '2.5 分鐘', note: '長距重水拉推，訓練 250m 後乳酸出現時的動作保型' }
+            ]
+          : [
+              { set: `${isProgressive ? 7 : 6} × 300m`, spm: '66–72', power: '80–90%', rest: '2.5 分鐘', note: '500m 專項力量拉水組，後段 100m 保持每槳抓水深度' },
+              { set: '3 × 150m', spm: '74–78', power: '90%', rest: '2 分鐘', note: '中後段加速提頻練習' }
+            ];
+      } else if (p === 3) {
+        intervals = isEnduranceDay
+          ? [
+              { set: '5 × 350m', spm: '72–78', power: '90%', rest: '3 分鐘', note: '比賽巡航配速耐受，最後 100m 聽鼓手加頻 +4 SPM' }
+            ]
+          : [
+              { set: `${isProgressive ? 4 : 3} × 500m 模擬賽段`, spm: '72–80', power: '90–95%', rest: '4–5 分鐘', note: '完整 500m 節奏：起航→巡航 72–74→中段 Power 10→最後 100m 衝線 80+' },
+              { set: '2 × 150m 衝線組', spm: '78–84', power: '95%', rest: '3 分鐘', note: '疲勞狀態下維持高頻衝刺' }
+            ];
+      } else {
+        intervals = [
+          { set: '3 × 250m 賽速找感', spm: '72–82', power: '90–95%', rest: '4 分鐘', note: '減量不減質，演練起航切入巡航之流暢銜接' },
+          { set: '2 × 100m 末段衝線', spm: '80–86', power: '95%', rest: '3 分鐘', note: '保持神經興奮度，練完保持輕鬆留力' }
+        ];
+      }
+    } else {
+      // 1000m-2000m Long Distance
+      if (p === 1) {
+        intervals = isEnduranceDay
+          ? [
+              { set: '3 × 10 分鐘', spm: '56–62', power: '70–75%', rest: '2.5 分鐘', note: '長途有氧底座，追求最省力長划幅與 20 人呼吸節奏' }
+            ]
+          : [
+              { set: '4 × 6 分鐘', spm: '58–64', power: '75%', rest: '2 分鐘', note: '有氧門檻建立，每 2 分鐘加入 10 槳重拉' }
+            ];
+      } else if (p === 2) {
+        intervals = isEnduranceDay
+          ? [
+              { set: '4 × 8 分鐘', spm: '60–66', power: '78–82%', rest: '2.5 分鐘', note: '長距離持續輸出，練習追浪與避開前船尾流' }
+            ]
+          : [
+              { set: `${isProgressive ? 6 : 5} × 500m（含過標）`, spm: '62–68', power: '80–85%', rest: '2 分鐘', note: '每趟安排 180° 繞標，左/右前排配合舵手壓槳，出彎即 10 槳加速' }
+            ];
+      } else if (p === 3) {
+        intervals = isEnduranceDay
+          ? [
+              { set: '4 × 750m', spm: '66–72', power: '85–90%', rest: '3 分鐘', note: '長途比賽配速耐受，練習被超船時的心理與頻率穩定' }
+            ]
+          : [
+              { set: '3 × 1000m 繞標模擬', spm: '66–74', power: '85–92%', rest: '4–5 分鐘', note: '含兩次繞標轉向：巡航 66–68 → 出彎 15 槳提至 74+ → 最後 150m 衝線' }
+            ];
+      } else {
+        intervals = [
+          { set: '2 × 500m 過標順暢演練', spm: '64–72', power: '85–90%', rest: '4 分鐘', note: '重點確認舵手與第 1–2 排繞標口令默契，保留體力' },
+          { set: '2 × 150m 出彎提速', spm: '74–78', power: '92%', rest: '3 分鐘', note: '演練最後一彎直衝終點' }
+        ];
+      }
+    }
+
+    // Start & Finish block
+    const startPractice = p === 1
+      ? '4 組「起航 5 深拉＋5 提速」（Start 10 槳，發力 85%，重點全船前 3 槳齊插不搶拍，組休 90s）'
+      : p === 2
+      ? '5 組「起航 5 深插重拉＋10 高頻加速（84–90 SPM）＋5 過渡巡航」（Start 15 槳核心段，組休 2 分鐘）'
+      : p === 3
+      ? '6 組「正式發令起航 15 槳（88–95+ SPM，100% 爆發）無縫銜接 10 槳比賽巡航」（組休 2.5 分鐘）'
+      : '3 組「賽日模擬發令起航 15 槳（88–94 SPM，95–100%）」— 找回最鋭利起船感即止';
+
+    const finishPractice = distance === '200m'
+      ? '3 組「最後 100m 聽鼓手 Call-Up 提頻 +4 SPM（86–92 SPM）衝線 10 槳不散亂」'
+      : distance === '500m'
+      ? '3 組「最後 120m 模擬疲勞衝線：鼓手喊『Up 10』由 74 提至 82+ SPM 衝過終點線」'
+      : '2 組「最後一彎出彎後 150m 逐漸提頻（68 → 76+ SPM）長衝刺」';
+
+    const cooldown = '慢划放水回碼頭（5–8 分鐘，48–50 SPM 輕鬆長划）＋上岸靜態伸展背闊肌、胸肌、前臂與下背。';
+
+    return {
+      type: 'water',
+      title: `水上課 ${sessionIdx}｜${theme}`,
+      goal: `${distName} — ${PHASES[p].name}（第 ${weekInfo.weekInPhase}/${weekInfo.phaseTotal} 週）`,
+      warmup,
+      drills: drills.join('\n'),
+      intervals,
+      startPractice,
+      finishPractice,
+      cooldown
+    };
+  }
+
+  // Generate Default Dryland Session tailored to Phase × SessionIndex
+  function generateDrylandSession(weekInfo, sessionIdx) {
+    const p = weekInfo.phaseId;
+    const scheme = p === 1
+      ? { rep: '3 組 × 12–15 下', rest: '60 秒', mode: '肌耐力與動作控制' }
+      : p === 2
+      ? { rep: '4 組 × 6–8 下', rest: '90–120 秒', mode: '最大力量與拉水阻力' }
+      : p === 3
+      ? { rep: '4 組 × 5–6 下（爆發快推）', rest: '90–120 秒', mode: '力量轉化為划槳爆發力' }
+      : { rep: '2 組 × 5 下（輕中重量高速）', rest: '90 秒', mode: '賽前神經激活減量維持' };
+
+    const isVariantB = sessionIdx === 2;
+    const isVariantC = sessionIdx === 3;
+
+    let exercises = [];
+    if (isVariantC) {
+      exercises = [
+        { muscle: '背闊肌與上背拉水鏈', name: '直臂繩索下壓（模擬插水 Catch）', sets: scheme.rep, rest: scheme.rest, tip: '核心收緊、手臂微彎由高點迅速壓至大腿前側' },
+        { muscle: '背闊肌與上背拉水鏈', name: '反向划船（TRX / 槓鈴）', sets: scheme.rep, rest: scheme.rest, tip: '身體呈直線，肩胛先後收再拉至胸口' },
+        { muscle: '核心抗旋轉與軀幹傳導', name: '藥球斜向側拋（Rotational Slam）', sets: p === 4 ? '2 組 × 6 下/邊' : '4 組 × 8 下/邊', rest: '75 秒', tip: '模擬轉體帶動拉水發力，由髖部發動而非只用手臂' },
+        { muscle: '核心抗旋轉與軀幹傳導', name: '死蟲式（Dead Bug）或懸垂舉腿', sets: '3 組 × 12 下', rest: '60 秒', tip: '下背緊貼地面，穩定骨盆不代償' },
+        { muscle: '腿部蹬伸與爆發力', name: '跳箱（Box Jump）或深蹲跳', sets: p === 4 ? '2 組 × 4 下' : '4 組 × 6 下', rest: '90 秒', tip: '追求瞬間蹬地爆發，輕柔落地保護膝蓋' }
+      ];
+    } else if (isVariantB) {
+      exercises = [
+        { muscle: '背闊肌與上背拉水鏈', name: '單臂啞鈴划船（Single-Arm Row）', sets: scheme.rep + '/邊', rest: scheme.rest, tip: '模擬單邊划槳發力，軀幹保持抗旋轉穩定' },
+        { muscle: '背闊肌與上背拉水鏈', name: '寬握滑輪下拉（Lat Pulldown）', sets: scheme.rep, rest: scheme.rest, tip: '感受背闊肌下壓，避免過度後仰借力' },
+        { muscle: '核心抗旋轉與軀幹傳導', name: '負重俄羅斯轉體（Russian Twist）', sets: p === 4 ? '2 組 × 12 下' : '3 組 × 20 下（左右交替）', rest: '60 秒', tip: '胸口隨藥球完整轉動，強化划槳扭轉幅度' },
+        { muscle: '核心抗旋轉與軀幹傳導', name: '側棒式划船（Side Plank Row）', sets: '3 組 × 10 下/邊', rest: '60 秒', tip: '同時強化側腹穩定與單側肩背拉水' },
+        { muscle: '腿部蹬伸與爆發力', name: '羅馬尼亞硬舉（RDL）', sets: scheme.rep, rest: scheme.rest, tip: '強化後鏈（臀大肌與膕繩肌）支撐長時間坐姿前傾' },
+        { muscle: '腿部蹬伸與爆發力', name: '保加利亞分腿蹲（Split Squat）', sets: scheme.rep + '/邊', rest: scheme.rest, tip: '模擬艇內單腿頂板蹬伸傳導力量至槳葉' }
+      ];
+    } else {
+      exercises = [
+        { muscle: '背闊肌與上背拉水鏈', name: '引體上升 / 輔助引體（Pull-up）', sets: scheme.rep, rest: scheme.rest, tip: '標準龍最強拉水基礎動作，胸口貼近單槓' },
+        { muscle: '背闊肌與上背拉水鏈', name: '槓鈴俯身划船（Barbell Row）', sets: scheme.rep, rest: scheme.rest, tip: '俯身 45° 模擬船上軀幹前傾，拉向下腹' },
+        { muscle: '核心抗旋轉與軀幹傳導', name: '繩索抗旋轉推舉（Pallof Press）', sets: p === 4 ? '2 組 × 8 下/邊' : '3 組 × 12 下/邊', rest: '60 秒', tip: '雙手前推停頓 2 秒抵抗側向拉力，防止划槳腰部卸力' },
+        { muscle: '核心抗旋轉與軀幹傳導', name: '藥球過頭砸地（Med Ball Slam）', sets: p === 4 ? '2 組 × 5 下' : '4 組 × 8 下', rest: '75 秒', tip: '模擬高點插水瞬間核心下壓爆發力' },
+        { muscle: '腿部蹬伸與爆發力', name: '前蹲舉 / 高腳杯深蹲（Squat）', sets: scheme.rep, rest: scheme.rest, tip: '下肢蹬伸力量核心，起立時快速有力蹬直髖膝' }
+      ];
+    }
+
+    return {
+      type: 'dry',
+      title: `陸地體能 ${sessionIdx}｜划槳三大肌群（${scheme.mode}）`,
+      goal: `${PHASES[p].name} — ${PHASES[p].drySpec}`,
+      warmup: '10 分鐘全身動態熱身：划船機／跳繩 5 分鐘＋肩胛胸椎活動度＋輕重量空槓熱身組。',
+      exercises,
+      cooldown: '8 分鐘滾筒放鬆（背闊肌、臀肌、股四頭肌）＋肩關節與核心靜態伸展。'
+    };
+  }
+
+  function getSessionsForWeek(weekNum) {
+    const { weekToPhase } = computePhaseDistribution(appState.config.weeks);
+    const info = weekToPhase[weekNum - 1] || weekToPhase[0];
+    const list = [];
+    for (let i = 1; i <= appState.config.waterDays; i++) {
+      const key = `W${weekNum}_water_${i}`;
+      const def = generateWaterSession(info, i, appState.config.waterDays, appState.config.distance);
+      list.push({
+        key,
+        info,
+        isEdited: Boolean(appState.overrides[key]),
+        data: appState.overrides[key] ? JSON.parse(JSON.stringify(appState.overrides[key])) : def
+      });
+    }
+    for (let j = 1; j <= appState.config.dryDays; j++) {
+      const key = `W${weekNum}_dry_${j}`;
+      const def = generateDrylandSession(info, j);
+      list.push({
+        key,
+        info,
+        isEdited: Boolean(appState.overrides[key]),
+        data: appState.overrides[key] ? JSON.parse(JSON.stringify(appState.overrides[key])) : def
+      });
+    }
+    return list;
+  }
+
+  function getCurrentSession() {
+    const sessions = getSessionsForWeek(appState.selectedWeek);
+    let found = sessions.find(s => s.key === appState.selectedSessionKey);
+    if (!found && sessions.length > 0) {
+      found = sessions[0];
+      appState.selectedSessionKey = found.key;
+    }
+    return found;
+  }
+
+  function saveOverride(key, sessionData) {
+    appState.overrides[key] = JSON.parse(JSON.stringify(sessionData));
+    saveState();
+    document.getElementById('editedBadge').style.display = 'inline-block';
+    renderSessionNav();
+  }
+
+  // Persistence
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed.config) Object.assign(appState.config, parsed.config);
+        if (parsed.dock) Object.assign(appState.dock, parsed.dock);
+        if (parsed.selectedWeek) appState.selectedWeek = Math.min(parsed.selectedWeek, appState.config.weeks);
+        if (parsed.selectedSessionKey) appState.selectedSessionKey = parsed.selectedSessionKey;
+        if (parsed.overrides) appState.overrides = parsed.overrides;
+      }
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    } catch (e) {}
+  }
+
+  // Rendering
+  function renderAll() {
+    syncConfigControls();
+    renderTimeline();
+    renderSessionNav();
+    renderSessionEditor();
+  }
+
+  function syncConfigControls() {
+    document.querySelectorAll('#distSelector .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.dist === appState.config.distance);
+    });
+    document.getElementById('weeksSlider').value = appState.config.weeks;
+    document.getElementById('weeksDisplay').textContent = `${appState.config.weeks} 週`;
+
+    document.querySelectorAll('#waterDaysSelector .seg-btn').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.val) === appState.config.waterDays);
+    });
+    document.querySelectorAll('#dryDaysSelector .seg-btn').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.val) === appState.config.dryDays);
+    });
+
+    document.getElementById('configSummaryText').textContent =
+      `${DIST_LABELS[appState.config.distance]}｜${appState.config.weeks} 週｜每週 ${appState.config.waterDays} 課水 + ${appState.config.dryDays} 課陸地`;
+
+    // Dock form
+    document.getElementById('dockTeam').value = appState.dock.team;
+    document.getElementById('dockDate').value = appState.dock.date;
+    document.getElementById('dockTime').value = appState.dock.time;
+    document.getElementById('dockLocation').value = appState.dock.location;
+    document.getElementById('dockNotes').value = appState.dock.notes;
+  }
+
+  function renderTimeline() {
+    const { counts, weekToPhase } = computePhaseDistribution(appState.config.weeks);
+    document.getElementById('phaseSplitSummary').textContent =
+      `基礎 ${counts[1]}w → 力量 ${counts[2]}w → 衝刺 ${counts[3]}w → 減量 ${counts[4]}w`;
+
+    const bar = document.getElementById('phaseBar');
+    bar.innerHTML = [1, 2, 3, 4].map(pId => {
+      const pct = (counts[pId] / appState.config.weeks) * 100;
+      return `
+        <div class="phase-seg p${pId}" style="width:${pct}%" title="${PHASES[pId].name}（${counts[pId]} 週）">
+          <span>${PHASES[pId].short}</span>
+          <small>${counts[pId]} 週</small>
+        </div>
+      `;
+    }).join('');
+
+    const strip = document.getElementById('weekStrip');
+    strip.innerHTML = weekToPhase.map(item => {
+      const isActive = item.week === appState.selectedWeek;
+      return `
+        <button class="week-btn p${item.phaseId} ${isActive ? 'active' : ''}" data-week="${item.week}">
+          <strong>W${item.week}</strong>
+          <span class="w-sub">${PHASES[item.phaseId].short.slice(3)}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function renderSessionNav() {
+    const sessions = getSessionsForWeek(appState.selectedWeek);
+    document.getElementById('weekNavTitle').textContent = `第 ${appState.selectedWeek} 週課次（共 ${sessions.length} 課）`;
+
+    const nav = document.getElementById('sessionNav');
+    nav.innerHTML = sessions.map(s => {
+      const active = s.key === appState.selectedSessionKey;
+      const badgeCls = s.data.type === 'water' ? 's-type-water' : 's-type-dry';
+      const badgeTxt = s.data.type === 'water' ? '🛶 水上' : '🏋️ 陸地';
+      return `
+        <button class="session-nav-btn ${active ? 'active' : ''}" data-session-key="${s.key}">
+          <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">
+            ${escapeHtml(s.data.title.split('｜')[0])}
+            ${s.isEdited ? '✏️' : ''}
+          </span>
+          <span class="s-type ${badgeCls}">${badgeTxt}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function renderSessionEditor() {
+    const current = getCurrentSession();
+    if (!current) return;
+    const { key, info, isEdited, data } = current;
+    const phase = PHASES[info.phaseId];
+
+    document.getElementById('editorHeading').textContent = `第 ${info.week} 週 — ${data.title}`;
+    document.getElementById('editedBadge').style.display = isEdited ? 'inline-block' : 'none';
+
+    const body = document.getElementById('sessionEditorBody');
+
+    if (data.type === 'water') {
+      body.innerHTML = `
+        <div class="phase-banner ${phase.key}">
+          <div>
+            <strong>${phase.name}（第 ${info.weekInPhase}/${info.phaseTotal} 週｜距離目標：${DIST_LABELS[appState.config.distance]}）</strong>
+            <div style="font-size:12.5px;margin-top:2px;">${phase.focus}</div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-block-head">
+            <span class="section-block-title">🏷️ 課次標題（點擊可直接修改）</span>
+          </div>
+          <input type="text" class="editable-input" id="edTitle" value="${escapeAttr(data.title)}">
+        </div>
+
+        <div class="section-block">
+          <div class="section-block-head">
+            <span class="section-block-title">🔥 1. 碼頭熱身（15 分鐘）</span>
+          </div>
+          <textarea class="editable-input" id="edWarmup" rows="3">${escapeHtml(data.warmup)}</textarea>
+        </div>
+
+        <div class="section-block">
+          <div class="section-block-head">
+            <span class="section-block-title">🎯 2. 划水技術鑽研（Drills，15–20 分鐘）</span>
+          </div>
+          <textarea class="editable-input" id="edDrills" rows="3">${escapeHtml(data.drills)}</textarea>
+          <div class="drill-chips" id="drillQuickChips">
+            <span style="font-size:11px;color:var(--text-muted);align-self:center;">快速加入：</span>
+            ${DRILL_LIBRARY.map((d, idx) => `<button type="button" class="drill-chip" data-drill-idx="${idx}">+ ${escapeHtml(d.split('（')[0])}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-block-head">
+            <span class="section-block-title">⚡ 3. 主課表間歇組數（可直接修改距離/SPM/發力%/休息）</span>
+            <button type="button" class="btn-primary btn-sm" id="btnAddInterval">＋ 新增一組間歇</button>
+          </div>
+          <div class="edit-table-wrap">
+            <table class="edit-table">
+              <thead>
+                <tr>
+                  <th style="width:18%;">組數 × 距離/時間</th>
+                  <th style="width:12%;">目標 SPM</th>
+                  <th style="width:10%;">區間</th>
+                  <th style="width:10%;">發力 %</th>
+                  <th style="width:11%;">休息</th>
+                  <th style="width:33%;">戰術與動作重點</th>
+                  <th style="width:6%;">刪</th>
+                </tr>
+              </thead>
+              <tbody id="intervalTableBody">
+                ${data.intervals.map((row, i) => {
+                  const z = getSpmZone(row.spm);
+                  return `
+                    <tr data-row="${i}">
+                      <td data-label="組數 × 距離/時間"><input type="text" data-field="set" value="${escapeAttr(row.set)}"></td>
+                      <td data-label="目標槳頻 (SPM)"><input type="text" data-field="spm" value="${escapeAttr(row.spm)}"></td>
+                      <td data-label="所屬區間"><span class="zone-pill ${z.cls}" data-zone-badge>${z.label}</span></td>
+                      <td data-label="發力百分比"><input type="text" data-field="power" value="${escapeAttr(row.power)}"></td>
+                      <td data-label="組間休息"><input type="text" data-field="rest" value="${escapeAttr(row.rest)}"></td>
+                      <td data-label="戰術與動作重點"><input type="text" data-field="note" value="${escapeAttr(row.note)}"></td>
+                      <td class="td-del"><button type="button" class="btn-danger-sm" data-del-row="${i}">✕<span class="del-lbl"> 刪除此組</span></button></td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-block-head">
+            <span class="section-block-title">🚀 4. 起航（Start 10–15 槳）與衝線練習</span>
+          </div>
+          <div class="two-col-edit">
+            <div class="field-group">
+              <label>起航練習（Start 10–15 槳）</label>
+              <textarea class="editable-input" id="edStart" rows="3">${escapeHtml(data.startPractice)}</textarea>
+            </div>
+            <div class="field-group">
+              <label>末段衝線練習（Finish）</label>
+              <textarea class="editable-input" id="edFinish" rows="3">${escapeHtml(data.finishPractice)}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block" style="margin-bottom:0;">
+          <div class="section-block-head">
+            <span class="section-block-title">🧊 5. 緩和收操（Cool Down）</span>
+          </div>
+          <textarea class="editable-input" id="edCooldown" rows="2">${escapeHtml(data.cooldown)}</textarea>
+        </div>
+      `;
+
+      bindWaterEditorEvents(key, data);
+    } else {
+      // Dryland Editor
+      body.innerHTML = `
+        <div class="phase-banner ${phase.key}">
+          <div>
+            <strong>${phase.name} — 陸地體能處方</strong>
+            <div style="font-size:12.5px;margin-top:2px;">${phase.drySpec}｜針對背闊肌、核心抗旋轉、腿部蹬伸三大划槳肌群</div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-block-head">
+            <span class="section-block-title">🏷️ 課次標題</span>
+          </div>
+          <input type="text" class="editable-input" id="edTitle" value="${escapeAttr(data.title)}">
+        </div>
+
+        <div class="section-block">
+          <div class="section-block-head">
+            <span class="section-block-title">🔥 熱身啟動</span>
+          </div>
+          <textarea class="editable-input" id="edWarmup" rows="2">${escapeHtml(data.warmup)}</textarea>
+        </div>
+
+        <div class="section-block">
+          <div class="section-block-head">
+            <span class="section-block-title">🏋️ 划槳專項肌群訓練動作（可直接微調組數與動作）</span>
+            <button type="button" class="btn-primary btn-sm" id="btnAddExercise">＋ 新增動作</button>
+          </div>
+          <div class="edit-table-wrap">
+            <table class="edit-table">
+              <thead>
+                <tr>
+                  <th style="width:20%;">目標肌群</th>
+                  <th style="width:24%;">動作名稱</th>
+                  <th style="width:17%;">組數 × 次數</th>
+                  <th style="width:11%;">組休</th>
+                  <th>動作要點（龍舟轉換）</th>
+                  <th style="width:48px;">刪</th>
+                </tr>
+              </thead>
+              <tbody id="dryTableBody">
+                ${data.exercises.map((ex, i) => `
+                  <tr data-row="${i}">
+                    <td data-label="目標肌群">
+                      <select data-field="muscle">
+                        <option value="背闊肌與上背拉水鏈" ${ex.muscle === '背闊肌與上背拉水鏈' ? 'selected' : ''}>背闊肌／拉水鏈</option>
+                        <option value="核心抗旋轉與軀幹傳導" ${ex.muscle === '核心抗旋轉與軀幹傳導' ? 'selected' : ''}>核心抗旋轉</option>
+                        <option value="腿部蹬伸與爆發力" ${ex.muscle === '腿部蹬伸與爆發力' ? 'selected' : ''}>腿部蹬伸爆發</option>
+                      </select>
+                    </td>
+                    <td data-label="動作名稱"><input type="text" data-field="name" value="${escapeAttr(ex.name)}"></td>
+                    <td data-label="組數 × 次數"><input type="text" data-field="sets" value="${escapeAttr(ex.sets)}"></td>
+                    <td data-label="組間休息"><input type="text" data-field="rest" value="${escapeAttr(ex.rest)}"></td>
+                    <td data-label="動作要點（龍舟轉換）"><input type="text" data-field="tip" value="${escapeAttr(ex.tip)}"></td>
+                    <td class="td-del"><button type="button" class="btn-danger-sm" data-del-ex="${i}">✕<span class="del-lbl"> 刪除動作</span></button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-block" style="margin-bottom:0;">
+          <div class="section-block-head">
+            <span class="section-block-title">🧊 放鬆伸展</span>
+          </div>
+          <textarea class="editable-input" id="edCooldown" rows="2">${escapeHtml(data.cooldown)}</textarea>
+        </div>
+      `;
+
+      bindDryEditorEvents(key, data);
+    }
+  }
+
+  function bindWaterEditorEvents(key, data) {
+    const syncText = (id, prop) => {
+      document.getElementById(id).addEventListener('input', e => {
+        data[prop] = e.target.value;
+        if (prop === 'title') {
+          document.getElementById('editorHeading').textContent = `第 ${appState.selectedWeek} 週 — ${data.title}`;
+        }
+        saveOverride(key, data);
+      });
+    };
+    syncText('edTitle', 'title');
+    syncText('edWarmup', 'warmup');
+    syncText('edDrills', 'drills');
+    syncText('edStart', 'startPractice');
+    syncText('edFinish', 'finishPractice');
+    syncText('edCooldown', 'cooldown');
+
+    document.getElementById('drillQuickChips').addEventListener('click', e => {
+      const chip = e.target.closest('[data-drill-idx]');
+      if (!chip) return;
+      const drill = DRILL_LIBRARY[Number(chip.dataset.drillIdx)];
+      const ta = document.getElementById('edDrills');
+      ta.value = ta.value.trim() ? `${ta.value.trim()}\n${drill}` : drill;
+      data.drills = ta.value;
+      saveOverride(key, data);
+      showToast('已加入技術鑽研動作');
+    });
+
+    const tbody = document.getElementById('intervalTableBody');
+    tbody.addEventListener('input', e => {
+      const tr = e.target.closest('tr[data-row]');
+      if (!tr) return;
+      const idx = Number(tr.dataset.row);
+      const field = e.target.dataset.field;
+      if (!field) return;
+      data.intervals[idx][field] = e.target.value;
+      if (field === 'spm') {
+        const z = getSpmZone(e.target.value);
+        const badge = tr.querySelector('[data-zone-badge]');
+        if (badge) {
+          badge.className = `zone-pill ${z.cls}`;
+          badge.textContent = z.label;
+        }
+      }
+      saveOverride(key, data);
+    });
+
+    tbody.addEventListener('click', e => {
+      const del = e.target.closest('[data-del-row]');
+      if (!del) return;
+      data.intervals.splice(Number(del.dataset.delRow), 1);
+      saveOverride(key, data);
+      renderSessionEditor();
+    });
+
+    document.getElementById('btnAddInterval').addEventListener('click', () => {
+      data.intervals.push({
+        set: '4 × 250m',
+        spm: '70–74',
+        power: '85%',
+        rest: '2 分鐘',
+        note: '教練新增間歇組'
+      });
+      saveOverride(key, data);
+      renderSessionEditor();
+    });
+  }
+
+  function bindDryEditorEvents(key, data) {
+    const syncText = (id, prop) => {
+      document.getElementById(id).addEventListener('input', e => {
+        data[prop] = e.target.value;
+        if (prop === 'title') {
+          document.getElementById('editorHeading').textContent = `第 ${appState.selectedWeek} 週 — ${data.title}`;
+        }
+        saveOverride(key, data);
+      });
+    };
+    syncText('edTitle', 'title');
+    syncText('edWarmup', 'warmup');
+    syncText('edCooldown', 'cooldown');
+
+    const tbody = document.getElementById('dryTableBody');
+    tbody.addEventListener('input', e => {
+      const tr = e.target.closest('tr[data-row]');
+      if (!tr) return;
+      const idx = Number(tr.dataset.row);
+      const field = e.target.dataset.field;
+      if (!field) return;
+      data.exercises[idx][field] = e.target.value;
+      saveOverride(key, data);
+    });
+    tbody.addEventListener('change', e => {
+      const tr = e.target.closest('tr[data-row]');
+      if (!tr) return;
+      const idx = Number(tr.dataset.row);
+      const field = e.target.dataset.field;
+      if (!field) return;
+      data.exercises[idx][field] = e.target.value;
+      saveOverride(key, data);
+    });
+    tbody.addEventListener('click', e => {
+      const del = e.target.closest('[data-del-ex]');
+      if (!del) return;
+      data.exercises.splice(Number(del.dataset.delEx), 1);
+      saveOverride(key, data);
+      renderSessionEditor();
+    });
+
+    document.getElementById('btnAddExercise').addEventListener('click', () => {
+      data.exercises.push({
+        muscle: '背闊肌與上背拉水鏈',
+        name: '單臂啞鈴划船',
+        sets: '3 組 × 10 下/邊',
+        rest: '60 秒',
+        tip: '保持核心抗旋轉'
+      });
+      saveOverride(key, data);
+      renderSessionEditor();
+    });
+  }
+
+  // WhatsApp Training Notice Generator
+  function generateWhatsAppNotice() {
+    const current = getCurrentSession();
+    if (!current) return '';
+    const { info, data } = current;
+    const phase = PHASES[info.phaseId];
+    const d = appState.dock;
+
+    let lines = [];
+    lines.push(`🐉【${d.team || '標準龍'} 練水／訓練通知】`);
+    lines.push(`📅 日期：${d.date || '待定'} ｜ ⏰ 集合時間：${d.time || '待定'}`);
+    lines.push(`📍 碼頭／地點：${d.location || '待定'}`);
+    lines.push(`🎯 賽季進度：第 ${info.week}/${appState.config.weeks} 週｜${phase.name}（目標 ${DIST_LABELS[appState.config.distance]}）`);
+    lines.push(`📌 課次：${data.title}`);
+    lines.push(`━━━━━━━━━━━━━━━`);
+
+    if (data.type === 'water') {
+      lines.push(`🔥【碼頭熱身（15分鐘）】`);
+      data.warmup.split('\n').filter(Boolean).forEach(l => lines.push(`• ${l}`));
+      lines.push(``);
+      lines.push(`🎯【划水技術鑽研】`);
+      data.drills.split('\n').filter(Boolean).forEach(l => lines.push(`• ${l}`));
+      lines.push(``);
+      lines.push(`⚡【主課表間歇】`);
+      data.intervals.forEach((row, i) => {
+        lines.push(`${i + 1}. ${row.set}｜目標 ${row.spm} SPM｜發力 ${row.power}｜休 ${row.rest}`);
+        if (row.note) lines.push(`   ↳ ${row.note}`);
+      });
+      lines.push(``);
+      lines.push(`🚀【起航與衝線】`);
+      lines.push(`• 起航：${data.startPractice}`);
+      lines.push(`• 衝線：${data.finishPractice}`);
+      lines.push(``);
+      lines.push(`🧊【緩和收操】${data.cooldown}`);
+    } else {
+      lines.push(`🔥【熱身啟動】${data.warmup}`);
+      lines.push(``);
+      lines.push(`🏋️【陸地體能主課（三大划槳肌群）】`);
+      data.exercises.forEach((ex, i) => {
+        lines.push(`${i + 1}. [${ex.muscle.slice(0, 4)}] ${ex.name}：${ex.sets}（休 ${ex.rest}）`);
+        if (ex.tip) lines.push(`   ↳ ${ex.tip}`);
+      });
+      lines.push(``);
+      lines.push(`🧊【放鬆伸展】${data.cooldown}`);
+    }
+
+    if (d.notes && d.notes.trim()) {
+      lines.push(`━━━━━━━━━━━━━━━`);
+      lines.push(`📣 教練提醒：${d.notes.trim()}`);
+    }
+    return lines.join('\n');
+  }
+
+  function openWhatsAppModal() {
+    const text = generateWhatsAppNotice();
+    document.getElementById('waTextArea').value = text;
+    document.getElementById('waModal').classList.add('open');
+    copyToClipboard(text);
+    showToast('✅ 已複製 WhatsApp 練水通知！');
+  }
+
+  // Print Builder (Single Day or Full Week PDF)
+  function buildPrintHtmlForSession(s) {
+    const { info, data } = s;
+    const phase = PHASES[info.phaseId];
+    const d = appState.dock;
+    const head = `
+      <div class="print-header">
+        <div>
+          <h2>🐉 ${escapeHtml(d.team || '標準龍')} — 第 ${info.week} 週課表</h2>
+          <div>${escapeHtml(data.title)}｜${phase.name}（目標：${DIST_LABELS[appState.config.distance]}）</div>
+        </div>
+        <div style="text-align:right;font-size:11.5px;">
+          <div>日期：${escapeHtml(d.date)} ｜ 集合：${escapeHtml(d.time)}</div>
+          <div>地點：${escapeHtml(d.location)}</div>
+        </div>
+      </div>
+    `;
+
+    if (data.type === 'water') {
+      return `
+        <div class="print-page">
+          ${head}
+          <div class="print-section">
+            <h4>1. 碼頭熱身（15 分鐘）</h4>
+            <div style="white-space:pre-line;padding:4px 6px;">${escapeHtml(data.warmup)}</div>
+          </div>
+          <div class="print-section">
+            <h4>2. 划水技術鑽研（Drills）</h4>
+            <div style="white-space:pre-line;padding:4px 6px;">${escapeHtml(data.drills)}</div>
+          </div>
+          <div class="print-section">
+            <h4>3. 主課表間歇組數</h4>
+            <table class="print-table">
+              <thead>
+                <tr>
+                  <th>組數 × 距離/時間</th>
+                  <th>目標槳頻 (SPM)</th>
+                  <th>發力 %</th>
+                  <th>組間休息</th>
+                  <th>戰術與動作重點</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.intervals.map(r => `
+                  <tr>
+                    <td><strong>${escapeHtml(r.set)}</strong></td>
+                    <td><strong>${escapeHtml(r.spm)} SPM</strong></td>
+                    <td>${escapeHtml(r.power)}</td>
+                    <td>${escapeHtml(r.rest)}</td>
+                    <td>${escapeHtml(r.note)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="print-section">
+            <h4>4. 起航（Start 10–15 槳）與衝線練習</h4>
+            <div style="padding:4px 6px;">
+              <div><strong>起航：</strong>${escapeHtml(data.startPractice)}</div>
+              <div style="margin-top:4px;"><strong>衝線：</strong>${escapeHtml(data.finishPractice)}</div>
+            </div>
+          </div>
+          <div class="print-section">
+            <h4>5. 緩和收操與教練備註</h4>
+            <div style="padding:4px 6px;">
+              <div>${escapeHtml(data.cooldown)}</div>
+              ${d.notes ? `<div style="margin-top:4px;"><strong>備註：</strong>${escapeHtml(d.notes)}</div>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      return `
+        <div class="print-page">
+          ${head}
+          <div class="print-section">
+            <h4>1. 熱身啟動</h4>
+            <div style="padding:4px 6px;">${escapeHtml(data.warmup)}</div>
+          </div>
+          <div class="print-section">
+            <h4>2. 陸地體能主課（三大划槳肌群）</h4>
+            <table class="print-table">
+              <thead>
+                <tr>
+                  <th>目標肌群</th>
+                  <th>動作名稱</th>
+                  <th>組數 × 次數</th>
+                  <th>組休</th>
+                  <th>動作要點</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.exercises.map(ex => `
+                  <tr>
+                    <td>${escapeHtml(ex.muscle)}</td>
+                    <td><strong>${escapeHtml(ex.name)}</strong></td>
+                    <td><strong>${escapeHtml(ex.sets)}</strong></td>
+                    <td>${escapeHtml(ex.rest)}</td>
+                    <td>${escapeHtml(ex.tip)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="print-section">
+            <h4>3. 放鬆伸展</h4>
+            <div style="padding:4px 6px;">${escapeHtml(data.cooldown)}</div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  function triggerPrint(mode) {
+    const printArea = document.getElementById('printArea');
+    if (mode === 'day') {
+      const cur = getCurrentSession();
+      printArea.innerHTML = buildPrintHtmlForSession(cur);
+    } else {
+      const all = getSessionsForWeek(appState.selectedWeek);
+      printArea.innerHTML = all.map(buildPrintHtmlForSession).join('');
+    }
+    window.print();
+  }
+
+  // Global Events
+  function bindEvents() {
+    document.getElementById('distSelector').addEventListener('click', e => {
+      const btn = e.target.closest('[data-dist]');
+      if (!btn) return;
+      appState.config.distance = btn.dataset.dist;
+      saveState();
+      renderAll();
+      showToast(`已切換目標距離：${DIST_LABELS[appState.config.distance]}`);
+    });
+
+    document.getElementById('weeksSlider').addEventListener('input', e => {
+      appState.config.weeks = Number(e.target.value);
+      if (appState.selectedWeek > appState.config.weeks) {
+        appState.selectedWeek = appState.config.weeks;
+      }
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('waterDaysSelector').addEventListener('click', e => {
+      const btn = e.target.closest('[data-val]');
+      if (!btn) return;
+      appState.config.waterDays = Number(btn.dataset.val);
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('dryDaysSelector').addEventListener('click', e => {
+      const btn = e.target.closest('[data-val]');
+      if (!btn) return;
+      appState.config.dryDays = Number(btn.dataset.val);
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('weekStrip').addEventListener('click', e => {
+      const btn = e.target.closest('[data-week]');
+      if (!btn) return;
+      appState.selectedWeek = Number(btn.dataset.week);
+      appState.selectedSessionKey = `W${appState.selectedWeek}_water_1`;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('sessionNav').addEventListener('click', e => {
+      const btn = e.target.closest('[data-session-key]');
+      if (!btn) return;
+      appState.selectedSessionKey = btn.dataset.sessionKey;
+      saveState();
+      renderSessionNav();
+      renderSessionEditor();
+    });
+
+    // Dock form inputs
+    const bindDock = (id, prop) => {
+      document.getElementById(id).addEventListener('input', e => {
+        appState.dock[prop] = e.target.value;
+        saveState();
+      });
+    };
+    bindDock('dockTeam', 'team');
+    bindDock('dockDate', 'date');
+    bindDock('dockTime', 'time');
+    bindDock('dockLocation', 'location');
+    bindDock('dockNotes', 'notes');
+
+    // SPM Ref toggle
+    const spmCard = document.getElementById('spmRefCard');
+    document.getElementById('btnToggleSpmRef').addEventListener('click', () => {
+      spmCard.style.display = spmCard.style.display === 'none' ? 'block' : 'none';
+    });
+    document.getElementById('btnCloseSpmRef').addEventListener('click', () => {
+      spmCard.style.display = 'none';
+    });
+
+    // Restore current session / Reset all
+    document.getElementById('btnRestoreSession').addEventListener('click', () => {
+      delete appState.overrides[appState.selectedSessionKey];
+      saveState();
+      renderSessionNav();
+      renderSessionEditor();
+      showToast('已還原此課預設內容');
+    });
+
+    document.getElementById('btnResetAllEdits').addEventListener('click', () => {
+      if (!confirm('確定清除所有週次的現場微調並還原自動生成課表？')) return;
+      appState.overrides = {};
+      saveState();
+      renderAll();
+      showToast('已重設全部課表為自動預設');
+    });
+
+    // Exports & Print
+    document.getElementById('btnExportWA').addEventListener('click', openWhatsAppModal);
+    document.getElementById('btnExportWAInline').addEventListener('click', openWhatsAppModal);
+    document.getElementById('btnCopyWaModal').addEventListener('click', () => {
+      copyToClipboard(document.getElementById('waTextArea').value);
+      showToast('✅ 已複製 WhatsApp 練水通知！');
+    });
+    if (navigator.share) {
+      const shareBtn = document.getElementById('btnShareWaNative');
+      shareBtn.style.display = 'inline-flex';
+      shareBtn.addEventListener('click', () => {
+        navigator.share({
+          title: `${appState.dock.team || '標準龍'} 練水通知`,
+          text: document.getElementById('waTextArea').value
+        }).catch(() => {});
+      });
+    }
+    document.getElementById('btnPrintDay').addEventListener('click', () => triggerPrint('day'));
+    document.getElementById('btnPrintWeek').addEventListener('click', () => triggerPrint('week'));
+
+    // Mobile Bottom Bar Actions
+    document.getElementById('btnMobSpm').addEventListener('click', () => {
+      spmCard.style.display = spmCard.style.display === 'none' ? 'block' : 'none';
+      if (spmCard.style.display === 'block') spmCard.scrollIntoView({ behavior: 'smooth' });
+    });
+    document.getElementById('btnMobWA').addEventListener('click', openWhatsAppModal);
+    document.getElementById('btnMobPrint').addEventListener('click', () => triggerPrint('day'));
+
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.addEventListener('click', e => {
+        if (e.target === bd) bd.classList.remove('open');
+      });
+    });
+  }
+
+  function copyToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[s]));
+  }
+  function escapeAttr(str) {
+    return escapeHtml(str).replace(/\n/g, ' ');
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+  }
+
+  window.closeModal = function(id) {
+    document.getElementById(id).classList.remove('open');
+  };
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+  loadState();
+  bindEvents();
+  renderAll();
+})();
+</script>
+</body>
+</html>
