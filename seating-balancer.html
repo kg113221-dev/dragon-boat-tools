@@ -1048,7 +1048,8 @@
         <button class="btn-outline" id="btnImportCSV">⬆️ 匯入 CSV</button>
         <button class="btn-outline" id="btnExportJSON">⬇️ JSON</button>
         <button class="btn-outline" id="btnImportJSON">⬆️ JSON</button>
-        <button class="btn-outline" id="btnResetDefault" title="重設為預設 25 名測試隊員">↺ 重設預設</button>
+        <button class="btn-outline" id="btnResetDefault" title="重設為預設 25 名測試隊員">↺ 載入範例</button>
+        <button class="btn-danger-outline" id="btnClearRoster" title="清空全部隊員名單">🗑️ 清空名單</button>
         <input type="file" id="fileImportCSV" accept=".csv,text/csv" style="display:none">
         <input type="file" id="fileImportJSON" accept=".json,application/json" style="display:none">
       </div>
@@ -1308,7 +1309,7 @@
 
 <script>
 (function() {
-  const STORAGE_KEY = 'dragon_boat_seating_v1';
+  const STORAGE_KEY = 'dragon_boat_seating_v2';
 
   const DEFAULT_ROSTER = [
     // Drummers (2)
@@ -1441,8 +1442,8 @@
         }
       }
     } catch (e) { /* fallback to default */ }
-    state.roster = JSON.parse(JSON.stringify(DEFAULT_ROSTER));
-    state.seats = Object.assign({}, DEMO_SEATS);
+    state.roster = [];
+    state.seats = {};
     state.hullWeight = 250;
     state.boatTitle = '標準龍 A 艇（賽前排位）';
     document.getElementById('hullWeightInput').value = state.hullWeight;
@@ -2091,7 +2092,7 @@
     document.getElementById('fileImportJSON').addEventListener('change', importJSON);
 
     document.getElementById('btnResetDefault').addEventListener('click', () => {
-      if (!confirm('確定重設為預設 25 名測試隊員與示範陣容？')) return;
+      if (!confirm('確定載入預設 25 名測試隊員與示範陣容？')) return;
       state.roster = JSON.parse(JSON.stringify(DEFAULT_ROSTER));
       state.seats = Object.assign({}, DEMO_SEATS);
       state.hullWeight = 250;
@@ -2099,7 +2100,17 @@
       selectedSource = null;
       saveState();
       renderAll();
-      showToast('已重設為預設 25 名隊員');
+      showToast('已載入預設 25 名範例隊員');
+    });
+
+    document.getElementById('btnClearRoster').addEventListener('click', () => {
+      if (!confirm('確定清空全部隊員名單與所有座位？')) return;
+      state.roster = [];
+      state.seats = {};
+      selectedSource = null;
+      saveState();
+      renderAll();
+      showToast('🗑️ 已清空全部隊員名單');
     });
 
     // Mobile Tabs
