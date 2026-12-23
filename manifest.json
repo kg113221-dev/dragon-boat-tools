@@ -1,0 +1,17 @@
+{
+  "name": "標準龍教練工具箱 (Standard Boat)",
+  "short_name": "標準龍工具",
+  "description": "標準龍（20人）排艇位配重平衡器與賽季訓練課表規劃器，支援手機離線使用。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0b1f3a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
