@@ -1,0 +1,2711 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="標準龍排位">
+<link rel="manifest" href="manifest.json">
+<title>標準龍排艇位與配重平衡器 (Standard Boat 20+2)</title>
+<style>
+  :root {
+    --navy: #0b1f3a;
+    --navy-light: #16335b;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --border-soft: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --left-accent: #2563eb;
+    --left-soft: #eff6ff;
+    --right-accent: #0d9488;
+    --right-soft: #f0fdfa;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --ok-border: #86efac;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --warn-border: #f59e0b;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --danger-border: #ef4444;
+    --info: #1d4ed8;
+    --info-bg: #dbeafe;
+    --radius: 12px;
+    --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    font-family: "PingFang HK", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding-bottom: 84px;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: #fff;
+    padding: 12px 18px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  }
+  .header-inner {
+    max-width: 1460px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.14);
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .brand .sub {
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Buttons */
+  button, .btn {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+    white-space: nowrap;
+  }
+  button:active { transform: scale(0.97); }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-wa { background: #16a34a; color: #fff; }
+  .btn-wa:hover { background: #15803d; }
+  .btn-png { background: #0284c7; color: #fff; }
+  .btn-png:hover { background: #0369a1; }
+  .btn-ghost { background: rgba(255, 255, 255, 0.14); color: #fff; }
+  .btn-ghost:hover { background: rgba(255, 255, 255, 0.24); }
+  .btn-outline {
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-danger-outline {
+    background: #fff;
+    color: var(--danger);
+    border: 1px solid #fecaca;
+  }
+  .btn-danger-outline:hover { background: var(--danger-bg); }
+  .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+  /* Mobile Sticky Mini-Dashboard */
+  .mobile-sticky-bar {
+    display: none;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 10px;
+    position: sticky;
+    top: 0;
+    z-index: 45;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+  }
+  .mini-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    text-align: center;
+  }
+  .mini-metric {
+    background: #f8fafc;
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 4px 6px;
+  }
+  .mini-metric .lbl { font-size: 10px; color: var(--text-muted); display: block; }
+  .mini-metric .val { font-size: 13px; font-weight: 700; }
+  .mini-metric.status-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+  .mini-metric.status-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+  .mini-metric.status-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+
+  .mobile-tab-bar {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    z-index: 45;
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+  }
+  .mobile-tab-bar button {
+    flex: 1;
+    justify-content: center;
+    padding: 10px 8px;
+    background: #f1f5f9;
+    color: var(--text-muted);
+  }
+  .mobile-tab-bar button.active {
+    background: var(--navy);
+    color: #fff;
+  }
+
+  /* Main 3-column Grid */
+  .app-grid {
+    max-width: 1460px;
+    margin: 14px auto;
+    padding: 0 14px;
+    display: grid;
+    grid-template-columns: 320px minmax(420px, 1fr) 340px;
+    gap: 14px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #fafcff;
+  }
+  .panel-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .panel-body { padding: 12px 14px; }
+
+  /* Roster Panel */
+  .roster-panel {
+    position: sticky;
+    top: 74px;
+    max-height: calc(100vh - 90px);
+    display: flex;
+    flex-direction: column;
+  }
+  .roster-controls {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #fff;
+  }
+  .search-row {
+    display: flex;
+    gap: 6px;
+  }
+  input[type="text"], input[type="number"], select, textarea {
+    font-family: inherit;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--left-accent);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+  }
+  .search-row input { flex: 1; }
+
+  .filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .chip {
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: var(--text-muted);
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .chip.active {
+    background: var(--navy);
+    color: #fff;
+  }
+  .backup-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .backup-row button {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+
+  .roster-list {
+    padding: 10px 12px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-height: 220px;
+  }
+  .roster-list.drop-target {
+    background: #eff6ff;
+    outline: 2px dashed var(--left-accent);
+    outline-offset: -6px;
+  }
+
+  .member-card {
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 8px 10px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: grab;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    user-select: none;
+  }
+  .member-card:hover {
+    border-color: #94a3b8;
+    background: #f8fafc;
+  }
+  .member-card.seated {
+    background: #f8fafc;
+    opacity: 0.78;
+  }
+  .member-card.selected {
+    border: 2px solid #2563eb;
+    background: #eff6ff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+  }
+  .member-main { min-width: 0; flex: 1; }
+  .member-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .member-name { font-weight: 700; font-size: 14px; }
+  .member-weight {
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--navy);
+    background: #e2e8f0;
+    padding: 1px 6px;
+    border-radius: 6px;
+  }
+  .member-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .tag-left { background: #dbeafe; color: #1d4ed8; }
+  .tag-right { background: #ccfbf1; color: #0f766e; }
+  .tag-both { background: #ede9fe; color: #6d28d9; }
+  .tag-role { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+  .tag-gender-M { background: #e0f2fe; color: #0369a1; }
+  .tag-gender-F { background: #fce7f3; color: #be185d; }
+  .tag-seat { background: #0f172a; color: #fff; }
+
+  .member-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .icon-btn {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 12px;
+  }
+  .icon-btn:hover { background: #e2e8f0; color: #0f172a; }
+  .icon-btn.del:hover { background: var(--danger-bg); color: var(--danger); }
+
+  /* Boat Layout Panel */
+  .boat-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-soft);
+    background: #f8fafc;
+  }
+  .boat-meta-bar label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .boat-meta-bar input[type="text"] { width: 200px; padding: 5px 8px; }
+  .boat-meta-bar input[type="number"] { width: 72px; padding: 5px 8px; text-align: right; }
+
+  .boat-wrapper {
+    padding: 16px 14px 20px;
+    background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 15%, #f8fafc 50%, #f0f9ff 85%, #e0f2fe 100%);
+  }
+
+  .hull-container {
+    max-width: 620px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 2px solid #94a3b8;
+    border-radius: 110px 110px 80px 80px / 54px 54px 44px 44px;
+    padding: 18px 14px 20px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    position: relative;
+  }
+
+  .bow-label, .stern-label {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .stern-label { margin-top: 10px; margin-bottom: 0; }
+
+  .center-seat-row {
+    display: flex;
+    justify-content: center;
+    margin: 6px 0 12px;
+  }
+  .center-seat-row.stern-row {
+    margin: 12px 0 4px;
+  }
+  .center-seat-row .seat-slot {
+    width: 240px;
+    max-width: 100%;
+  }
+
+  .side-headers {
+    display: grid;
+    grid-template-columns: 1fr 48px 1fr;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+    padding: 0 2px;
+  }
+  .side-header {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 8px;
+    border-radius: 8px;
+  }
+  .side-header.left { background: var(--left-soft); color: var(--left-accent); border: 1px solid #bfdbfe; }
+  .side-header.right { background: var(--right-soft); color: var(--right-accent); border: 1px solid #99f6e4; }
+  .side-header.mid { color: var(--text-muted); font-size: 11px; }
+
+  .boat-row {
+    display: grid;
+    grid-template-columns: 1fr 48px 1fr;
+    gap: 8px;
+    align-items: stretch;
+    margin-bottom: 7px;
+  }
+
+  .row-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 4px 2px;
+    text-align: center;
+    border: 1px solid var(--border-soft);
+  }
+  .row-num { font-size: 14px; font-weight: 800; color: var(--navy); line-height: 1.1; }
+  .row-zone { font-size: 10px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+  .row-badge.zone-pacer { background: #fef3c7; border-color: #fde68a; }
+  .row-badge.zone-engine { background: #e0f2fe; border-color: #bae6fd; }
+  .row-badge.zone-stern { background: #f3e8ff; border-color: #e9d5ff; }
+
+  .trim-divider {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0;
+    color: var(--navy-light);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .trim-divider::before, .trim-divider::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, #94a3b8 0, #94a3b8 6px, transparent 6px, transparent 10px);
+  }
+
+  /* Seat Slot */
+  .seat-slot {
+    min-height: 62px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 6px 8px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    user-select: none;
+  }
+  .seat-slot:hover {
+    border-color: #64748b;
+    background: #f1f5f9;
+  }
+  .seat-slot.empty-left { background: #f8fbff; }
+  .seat-slot.empty-right { background: #f7fefe; }
+  .seat-slot.occupied {
+    border-style: solid;
+    border-color: #94a3b8;
+    background: #ffffff;
+    cursor: grab;
+  }
+  .seat-slot.occupied.side-left { border-left: 4px solid var(--left-accent); }
+  .seat-slot.occupied.side-right { border-right: 4px solid var(--right-accent); }
+  .seat-slot.occupied.side-center { border-top: 4px solid var(--navy); }
+
+  /* Warning state: Side Mismatch (Yellow!) */
+  .seat-slot.warn-mismatch {
+    background: var(--warn-bg) !important;
+    border: 2px solid var(--warn-border) !important;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22);
+  }
+  .seat-slot.drag-over {
+    border: 2px solid #2563eb !important;
+    background: #dbeafe !important;
+    transform: scale(1.02);
+  }
+  .seat-slot.selected {
+    border: 2px solid #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28);
+    background: #eff6ff !important;
+  }
+
+  .seat-empty-text {
+    text-align: center;
+    font-size: 12px;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+  .seat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding-right: 18px;
+  }
+  .seat-name { font-weight: 700; font-size: 13.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seat-kg { font-weight: 800; font-size: 12.5px; color: var(--navy); flex-shrink: 0; }
+  .seat-sub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 3px;
+    align-items: center;
+  }
+  .seat-remove {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    padding: 0;
+    justify-content: center;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1;
+  }
+  .seat-remove:hover { background: var(--danger-bg); color: var(--danger); }
+
+  .warn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #92400e;
+    background: #fde68a;
+    border: 1px solid #f59e0b;
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+  .info-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--info);
+    background: var(--info-bg);
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+
+  /* Dashboard Panel */
+  .dashboard-panel {
+    position: sticky;
+    top: 74px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .metric-card {
+    background: var(--card);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 13px 14px;
+    box-shadow: var(--shadow);
+  }
+  .metric-card.status-ok { border-left: 5px solid #16a34a; }
+  .metric-card.status-warn { border-left: 5px solid #f59e0b; background: #fffdf5; }
+  .metric-card.status-danger { border-left: 5px solid #dc2626; background: #fff8f8; }
+
+  .metric-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin: 0 0 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .status-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .badge-ok { background: var(--ok-bg); color: var(--ok); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); }
+  .badge-danger { background: var(--danger-bg); color: var(--danger); }
+  .badge-neutral { background: #e2e8f0; color: #475569; }
+
+  .lr-numbers {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .lr-side { text-align: left; }
+  .lr-side.right { text-align: right; }
+  .lr-side .lbl { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+  .lr-side .kg { font-size: 19px; font-weight: 800; }
+  .lr-side.left .kg { color: var(--left-accent); }
+  .lr-side.right .kg { color: var(--right-accent); }
+
+  .diff-banner {
+    text-align: center;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+  .diff-banner.status-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+  .diff-banner.status-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+  .diff-banner.status-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+
+  /* Balance Gauge */
+  .gauge-track {
+    position: relative;
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .gauge-center {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #334155;
+    transform: translateX(-50%);
+    z-index: 2;
+  }
+  .gauge-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    transition: all 0.25s ease;
+    border-radius: 999px;
+  }
+  .gauge-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* Trim Bar */
+  .trim-ratio-big {
+    font-size: 22px;
+    font-weight: 800;
+    text-align: center;
+    color: var(--navy);
+    margin: 4px 0 6px;
+  }
+  .trim-bar-wrap {
+    position: relative;
+    height: 16px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+  }
+  .trim-front-bar {
+    background: linear-gradient(90deg, #3b82f6, #60a5fa);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+  .trim-back-bar {
+    background: linear-gradient(90deg, #14b8a6, #0d9488);
+    height: 100%;
+    flex: 1;
+  }
+  .trim-target-mark {
+    position: absolute;
+    left: 48%;
+    top: -2px;
+    bottom: -2px;
+    width: 3px;
+    background: #0f172a;
+    z-index: 3;
+  }
+  .trim-sub {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  /* Stats Grid */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .stat-box {
+    background: #f8fafc;
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .stat-box .lbl { font-size: 11px; color: var(--text-muted); }
+  .stat-box .val { font-size: 17px; font-weight: 800; color: var(--navy); margin-top: 2px; }
+  .stat-box.span2 { grid-column: span 2; background: #eff6ff; border-color: #bfdbfe; }
+
+  .alert-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .alert-item {
+    font-size: 12px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: #92400e;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .alert-item.ok {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok);
+    cursor: default;
+  }
+
+  /* Floating Selection Bar (Touch / Click Swap) */
+  .selection-bar {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--navy);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.32);
+    display: none;
+    align-items: center;
+    gap: 10px;
+    z-index: 60;
+    max-width: 94vw;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .selection-bar.visible { display: flex; }
+  .selection-bar span { font-size: 13px; font-weight: 600; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 76px;
+    right: 18px;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    z-index: 100;
+    opacity: 0;
+    transform: translateY(-10px);
+    pointer-events: none;
+    transition: all 0.22s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 80;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+  }
+  .modal-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-header h3 { margin: 0; font-size: 16px; }
+  .modal-body {
+    padding: 16px;
+    overflow-y: auto;
+  }
+  .modal-footer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    background: #f8fafc;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .form-field { display: flex; flex-direction: column; gap: 5px; }
+  .form-field.full { grid-column: span 2; }
+  .form-field label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+
+  .wa-preview {
+    width: 100%;
+    min-height: 300px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.5;
+    background: #f8fafc;
+    resize: vertical;
+  }
+  .png-preview-img {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+
+  /* Responsive */
+  @media (max-width: 1120px) {
+    .app-grid {
+      grid-template-columns: 290px 1fr;
+    }
+    .dashboard-panel {
+      grid-column: span 2;
+      position: static;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 820px) {
+    header { position: static; padding: 10px 12px; }
+    .brand h1 { font-size: 16px; }
+    .brand .sub { font-size: 11px; }
+    .header-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .header-actions button {
+      justify-content: center;
+      padding: 9px 8px;
+      font-size: 12.5px;
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      font-size: 16px;
+    }
+    .mobile-sticky-bar { display: block; }
+    .mobile-tab-bar { display: flex; }
+    .app-grid {
+      grid-template-columns: 1fr;
+      padding: 0 8px;
+      margin-top: 8px;
+    }
+    .boat-meta-bar { gap: 6px; padding: 8px 10px; }
+    .boat-meta-bar label { width: 100%; justify-content: space-between; }
+    .boat-meta-bar input[type="text"] { flex: 1; width: auto; }
+    .boat-wrapper { padding: 10px 6px 16px; }
+    .roster-panel {
+      position: static;
+      max-height: none;
+    }
+    .dashboard-panel {
+      grid-column: span 1;
+      display: flex;
+    }
+    .mobile-hidden { display: none !important; }
+    .selection-bar { bottom: 68px; border-radius: 14px; padding: 10px 12px; }
+    .boat-row { grid-template-columns: 1fr 34px 1fr; gap: 4px; margin-bottom: 6px; }
+    .side-headers { grid-template-columns: 1fr 34px 1fr; gap: 4px; }
+    .side-header { font-size: 11px; padding: 4px; }
+    .hull-container { padding: 12px 6px 14px; border-radius: 44px 44px 34px 34px / 28px 28px 22px 22px; }
+    .seat-slot { min-height: 58px; padding: 5px 6px; }
+    .seat-name { font-size: 12.5px; }
+    .seat-kg { font-size: 11.5px; }
+    .seat-remove { width: 22px; height: 22px; font-size: 14px; }
+    .seat-sub .tag { font-size: 10px; padding: 1px 4px; }
+    .row-num { font-size: 12.5px; }
+    .row-zone { font-size: 9px; }
+    .header-actions .btn-text-hide { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">🐉</div>
+      <div>
+        <h1>標準龍排艇位與配重平衡器</h1>
+        <div class="sub">Standard Boat（20 槳手＋1 鼓手＋1 舵手）｜離線單頁版</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-ghost" id="btnAutoFill" title="載入平衡示範陣容">⚡ 示範滿座</button>
+      <button class="btn-ghost" id="btnClearBoat" title="清空所有座位">🧹 清空</button>
+      <button class="btn-wa" id="btnWhatsApp">📋 複製 WhatsApp</button>
+      <button class="btn-png" id="btnExportPng">🖼️ 儲存排位圖 PNG</button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Sticky Mini Dashboard -->
+<div class="mobile-sticky-bar" id="mobileStickyBar">
+  <div class="mini-metrics">
+    <div class="mini-metric" id="miniLR">
+      <span class="lbl">左右重量差</span>
+      <span class="val" id="miniLRVal">0.0 kg</span>
+    </div>
+    <div class="mini-metric" id="miniTrim">
+      <span class="lbl">前後比例</span>
+      <span class="val" id="miniTrimVal">0 : 0</span>
+    </div>
+    <div class="mini-metric">
+      <span class="lbl">全船總載重</span>
+      <span class="val" id="miniTotalVal">250 kg</span>
+    </div>
+    <div class="mini-metric" id="miniWarn">
+      <span class="lbl">錯邊警示</span>
+      <span class="val" id="miniWarnVal">0</span>
+    </div>
+  </div>
+</div>
+
+<main class="app-grid">
+  <!-- LEFT: Roster Panel -->
+  <section class="panel roster-panel" id="panelRoster">
+    <div class="panel-header">
+      <h2 class="panel-title">👥 隊員庫 <span id="rosterCountBadge" class="tag tag-role">25人</span></h2>
+      <button class="btn-primary btn-sm" id="btnAddMember">＋ 新增</button>
+    </div>
+    <div class="roster-controls">
+      <div class="search-row">
+        <input type="text" id="rosterSearch" placeholder="搜尋姓名或角色...">
+      </div>
+      <div class="filter-chips" id="rosterFilters">
+        <button class="chip active" data-filter="unassigned">未入座</button>
+        <button class="chip" data-filter="all">全部</button>
+        <button class="chip" data-filter="left">左槳</button>
+        <button class="chip" data-filter="right">右槳</button>
+        <button class="chip" data-filter="both">雙邊</button>
+        <button class="chip" data-filter="special">鼓/舵</button>
+      </div>
+      <div class="backup-row">
+        <button class="btn-outline" id="btnExportCSV">⬇️ 匯出 CSV</button>
+        <button class="btn-outline" id="btnImportCSV">⬆️ 匯入 CSV</button>
+        <button class="btn-outline" id="btnExportJSON">⬇️ JSON</button>
+        <button class="btn-outline" id="btnImportJSON">⬆️ JSON</button>
+        <button class="btn-outline" id="btnResetDefault" title="重設為預設 25 名測試隊員">↺ 重設預設</button>
+        <input type="file" id="fileImportCSV" accept=".csv,text/csv" style="display:none">
+        <input type="file" id="fileImportJSON" accept=".json,application/json" style="display:none">
+      </div>
+    </div>
+    <div class="roster-list" id="rosterList"></div>
+  </section>
+
+  <!-- CENTER: Boat Seating Chart -->
+  <section class="panel" id="panelBoat">
+    <div class="panel-header">
+      <h2 class="panel-title">🛶 標準龍座位佈局（22 席）</h2>
+      <span style="font-size:12px;color:var(--text-muted);">滑鼠拖拉 或 點擊選取交換</span>
+    </div>
+    <div class="boat-meta-bar">
+      <label>船艇名稱：<input type="text" id="boatTitleInput" value="標準龍 A 艇（賽前排位）"></label>
+      <label>船身重 (kg)：<input type="number" id="hullWeightInput" value="250" min="150" max="400" step="5"></label>
+    </div>
+    <div class="boat-wrapper">
+      <div class="hull-container" id="hullContainer">
+        <div class="bow-label">▲ 艇 頭 BOW ▲</div>
+
+        <!-- Drummer -->
+        <div class="center-seat-row">
+          <div class="seat-slot" data-seat="drummer" id="seat-drummer"></div>
+        </div>
+
+        <!-- Port / Starboard Headers -->
+        <div class="side-headers">
+          <div class="side-header left">左舷 Left / Port</div>
+          <div class="side-header mid">排次</div>
+          <div class="side-header right">右舷 Right / Starboard</div>
+        </div>
+
+        <!-- Rows 1 to 10 rendered by JS -->
+        <div id="boatRows"></div>
+
+        <!-- Steer -->
+        <div class="center-seat-row stern-row">
+          <div class="seat-slot" data-seat="steer" id="seat-steer"></div>
+        </div>
+
+        <div class="stern-label">▼ 艇 尾 STERN ▼</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: Real-time Balance Dashboard -->
+  <aside class="dashboard-panel" id="panelDashboard">
+    <!-- Left vs Right -->
+    <div class="metric-card" id="cardLR">
+      <div class="metric-title">
+        <span>⚖️ 左右舷重量平衡（Roll）</span>
+        <span class="status-badge badge-ok" id="lrBadge">平衡良好</span>
+      </div>
+      <div class="lr-numbers">
+        <div class="lr-side left">
+          <div class="lbl">左舷總重 (L1–L10)</div>
+          <div class="kg"><span id="leftWeightVal">0.0</span> kg</div>
+        </div>
+        <div class="lr-side right">
+          <div class="lbl">右舷總重 (R1–R10)</div>
+          <div class="kg"><span id="rightWeightVal">0.0</span> kg</div>
+        </div>
+      </div>
+      <div class="diff-banner status-ok" id="lrDiffBanner">左右差 0.0 kg（完全平衡）</div>
+      <div class="gauge-track">
+        <div class="gauge-center"></div>
+        <div class="gauge-fill" id="lrGaugeFill" style="left:50%;width:0%;background:#16a34a;"></div>
+      </div>
+      <div class="gauge-ticks">
+        <span>左重 20kg</span>
+        <span>≤5kg 綠｜&gt;5kg 黃｜&gt;10kg 紅</span>
+        <span>右重 20kg</span>
+      </div>
+    </div>
+
+    <!-- Front vs Back Trim -->
+    <div class="metric-card" id="cardTrim">
+      <div class="metric-title">
+        <span>🚢 前後重心分佈（Trim 防插水）</span>
+        <span class="status-badge badge-neutral" id="trimBadge">尚未排位</span>
+      </div>
+      <div class="trim-ratio-big" id="trimRatioText">0.0% : 0.0%</div>
+      <div class="trim-bar-wrap">
+        <div class="trim-front-bar" id="trimFrontBar" style="width:50%;"></div>
+        <div class="trim-back-bar"></div>
+        <div class="trim-target-mark" title="建議目標 48:52"></div>
+      </div>
+      <div class="trim-sub">
+        <span>前半艇 (1–5排+鼓)：<strong id="frontWeightVal">0.0</strong> kg</span>
+        <span>後半艇 (6–10排+舵)：<strong id="backWeightVal">0.0</strong> kg</span>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">
+        建議比例接近 <strong>48 : 52</strong>（前半 46.0%–49.5%，略偏艇尾防插水）
+      </div>
+    </div>
+
+    <!-- Total Displacement & Crew Summary -->
+    <div class="metric-card">
+      <div class="metric-title">
+        <span>⚓ 全船總載重與人員統計</span>
+        <span class="status-badge badge-neutral" id="seatedCountBadge">0 / 22 人</span>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box span2">
+          <div class="lbl">全船總載重估算（隊員＋船身 <span id="hullWeightLabel">250</span>kg）</div>
+          <div class="val" id="totalLoadVal">250.0 kg</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">船上隊員總重</div>
+          <div class="val" id="crewWeightVal">0.0 kg</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">隊員平均體重</div>
+          <div class="val" id="avgWeightVal">0.0 kg</div>
+        </div>
+        <div class="stat-box span2" style="background:#f8fafc;border-color:var(--border-soft);">
+          <div class="lbl">男女分佈（已入座）</div>
+          <div class="val" style="font-size:14px;" id="genderStatVal">男 0 人 ／ 女 0 人</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side Conflict Warnings -->
+    <div class="metric-card" id="cardAlerts">
+      <div class="metric-title">
+        <span>⚠️ 槳邊防呆檢查</span>
+        <span class="status-badge badge-ok" id="alertCountBadge">0 警示</span>
+      </div>
+      <ul class="alert-list" id="alertList">
+        <li class="alert-item ok">✅ 全船無槳邊衝突</li>
+      </ul>
+    </div>
+  </aside>
+</main>
+
+<!-- Floating Selection Bar for Touch/Click Swap -->
+<div class="selection-bar" id="selectionBar">
+  <span id="selectionText">已選取隊員</span>
+  <button class="btn-outline btn-sm" id="btnUnseatSelected" style="display:none;">移回隊員庫</button>
+  <button class="btn-ghost btn-sm" id="btnCancelSelection">取消</button>
+</div>
+
+<!-- Mobile Bottom Tab Bar -->
+<nav class="mobile-tab-bar" id="mobileTabBar">
+  <button class="active" data-tab="boat">🛶 船位圖</button>
+  <button data-tab="roster">👥 隊員庫</button>
+  <button data-tab="dashboard">📊 儀表板</button>
+</nav>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"></div>
+
+<!-- Member Add/Edit Modal -->
+<div class="modal-backdrop" id="memberModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="memberModalTitle">新增隊員</h3>
+      <button class="icon-btn" onclick="closeModal('memberModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="memberForm" class="form-grid">
+        <input type="hidden" id="mId">
+        <div class="form-field full">
+          <label>隊員姓名 *</label>
+          <input type="text" id="mName" required placeholder="例如：阿明">
+        </div>
+        <div class="form-field">
+          <label>體重 (kg) *</label>
+          <input type="number" id="mWeight" required min="30" max="150" step="0.5" placeholder="72">
+        </div>
+        <div class="form-field">
+          <label>性別</label>
+          <select id="mGender">
+            <option value="M">男</option>
+            <option value="F">女</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>慣用槳邊</label>
+          <select id="mSide">
+            <option value="left">左槳（純左）</option>
+            <option value="right">右槳（純右）</option>
+            <option value="both">雙邊皆可</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>角色標籤</label>
+          <select id="mRole">
+            <option value="領槳">領槳</option>
+            <option value="引擎區">引擎區</option>
+            <option value="鼓手">鼓手</option>
+            <option value="舵手">舵手</option>
+          </select>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('memberModal')">取消</button>
+      <button class="btn-primary" id="btnSaveMember">儲存隊員</button>
+    </div>
+  </div>
+</div>
+
+<!-- WhatsApp Preview Modal -->
+<div class="modal-backdrop" id="waModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📋 WhatsApp 排位表文字</h3>
+      <button class="icon-btn" onclick="closeModal('waModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 8px;">已自動排版成清晰隊形，按下方按鈕即可複製並直接貼落 WhatsApp 群組：</p>
+      <textarea id="waTextArea" class="wa-preview" readonly></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('waModal')">關閉</button>
+      <button class="btn-primary" id="btnShareWaNative" style="display:none;">📤 手機直接分享</button>
+      <button class="btn-wa" id="btnCopyWaModal">📋 複製文字</button>
+    </div>
+  </div>
+</div>
+
+<!-- PNG Preview Modal -->
+<div class="modal-backdrop" id="pngModal">
+  <div class="modal" style="max-width:580px;">
+    <div class="modal-header">
+      <h3>🖼️ 排位圖 PNG 預覽</h3>
+      <button class="icon-btn" onclick="closeModal('pngModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 10px;">
+        純離線生成高清排位圖。電腦點擊下載，手機／iPad 亦可長按下方圖片儲存到相簿：
+      </p>
+      <img id="pngPreviewImg" class="png-preview-img" alt="排位圖預覽">
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('pngModal')">關閉</button>
+      <a id="pngDownloadLink" class="btn btn-png" download="標準龍排艇位表.png" style="text-decoration:none;">⬇️ 下載 PNG 圖片</a>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Seat Picker Modal (for clicking empty seat when nothing selected) -->
+<div class="modal-backdrop" id="quickPickModal">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-header">
+      <h3 id="quickPickTitle">選擇入座隊員</h3>
+      <button class="icon-btn" onclick="closeModal('quickPickModal')">✕</button>
+    </div>
+    <div class="modal-body" id="quickPickList" style="display:flex;flex-direction:column;gap:7px;max-height:60vh;"></div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('quickPickModal')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'dragon_boat_seating_v1';
+
+  const DEFAULT_ROSTER = [
+    // Drummers (2)
+    { id: 'm01', name: '鼓仔', weight: 50, gender: 'F', side: 'both', role: '鼓手' },
+    { id: 'm02', name: '小晴', weight: 53, gender: 'F', side: 'both', role: '鼓手' },
+    // Steers (2)
+    { id: 'm03', name: '舵叔', weight: 74, gender: 'M', side: 'both', role: '舵手' },
+    { id: 'm04', name: '海哥', weight: 77, gender: 'M', side: 'both', role: '舵手' },
+    // Pacers (4)
+    { id: 'm05', name: '阿明', weight: 68, gender: 'M', side: 'left', role: '領槳' },
+    { id: 'm06', name: '嘉欣', weight: 56, gender: 'F', side: 'right', role: '領槳' },
+    { id: 'm07', name: '子軒', weight: 66, gender: 'M', side: 'left', role: '領槳' },
+    { id: 'm08', name: '思敏', weight: 58, gender: 'F', side: 'right', role: '領槳' },
+    // Front & Engine Left (7)
+    { id: 'm09', name: '家豪', weight: 72, gender: 'M', side: 'left', role: '引擎區' },
+    { id: 'm10', name: '俊傑', weight: 78, gender: 'M', side: 'left', role: '引擎區' },
+    { id: 'm11', name: '大雄', weight: 84, gender: 'M', side: 'left', role: '引擎區' },
+    { id: 'm12', name: '偉康', weight: 80, gender: 'M', side: 'left', role: '引擎區' },
+    { id: 'm13', name: '樂怡', weight: 58, gender: 'F', side: 'left', role: '引擎區' },
+    { id: 'm14', name: '浩然', weight: 75, gender: 'M', side: 'left', role: '引擎區' },
+    { id: 'm15', name: '柏豪', weight: 71, gender: 'M', side: 'left', role: '引擎區' },
+    // Front & Engine Right (7)
+    { id: 'm16', name: '志強', weight: 74, gender: 'M', side: 'right', role: '引擎區' },
+    { id: 'm17', name: '阿傑', weight: 79, gender: 'M', side: 'right', role: '引擎區' },
+    { id: 'm18', name: '阿威', weight: 86, gender: 'M', side: 'right', role: '引擎區' },
+    { id: 'm19', name: '國華', weight: 81, gender: 'M', side: 'right', role: '引擎區' },
+    { id: 'm20', name: '詠琳', weight: 60, gender: 'F', side: 'right', role: '引擎區' },
+    { id: 'm21', name: '建邦', weight: 76, gender: 'M', side: 'right', role: '引擎區' },
+    { id: 'm22', name: '文軒', weight: 72, gender: 'M', side: 'right', role: '引擎區' },
+    // Dual-side flex paddlers (3)
+    { id: 'm23', name: '阿邦', weight: 77, gender: 'M', side: 'both', role: '引擎區' },
+    { id: 'm24', name: '美琪', weight: 62, gender: 'F', side: 'both', role: '引擎區' },
+    { id: 'm25', name: '天佑', weight: 82, gender: 'M', side: 'both', role: '引擎區' }
+  ];
+
+  // Demo balanced lineup (Front 48.3% : Back 51.7%, L 729kg vs R 730kg => diff 1.0kg, 0 warnings)
+  const DEMO_SEATS = {
+    drummer: 'm01', // 50
+    L1: 'm05', R1: 'm08', // 68, 58
+    L2: 'm13', R2: 'm20', // 58, 60
+    L3: 'm09', R3: 'm22', // 72, 72
+    L4: 'm10', R4: 'm17', // 78, 79
+    L5: 'm11', R5: 'm18', // 84, 86
+    L6: 'm12', R6: 'm19', // 80, 81
+    L7: 'm23', R7: 'm25', // 77, 82
+    L8: 'm14', R8: 'm21', // 75, 76
+    L9: 'm15', R9: 'm24', // 71, 62
+    L10: 'm07', R10: 'm16', // 66, 74
+    steer: 'm03' // 74
+  };
+
+  const SEAT_IDS = ['drummer'];
+  for (let i = 1; i <= 10; i++) {
+    SEAT_IDS.push(`L${i}`, `R${i}`);
+  }
+  SEAT_IDS.push('steer');
+
+  const ROW_ZONES = {
+    1: { label: '領槳', cls: 'zone-pacer' },
+    2: { label: '前段', cls: '' },
+    3: { label: '前段', cls: '' },
+    4: { label: '引擎', cls: 'zone-engine' },
+    5: { label: '引擎', cls: 'zone-engine' },
+    6: { label: '引擎', cls: 'zone-engine' },
+    7: { label: '引擎', cls: 'zone-engine' },
+    8: { label: '壓尾', cls: 'zone-stern' },
+    9: { label: '壓尾', cls: 'zone-stern' },
+    10: { label: '壓尾', cls: 'zone-stern' }
+  };
+
+  let state = {
+    roster: [],
+    seats: {},
+    hullWeight: 250,
+    boatTitle: '標準龍 A 艇（賽前排位）'
+  };
+
+  let currentFilter = 'unassigned';
+  let searchQuery = '';
+  let selectedSource = null; // { type: 'roster', memberId } | { type: 'seat', seatId, memberId }
+  let dragSource = null;
+  let mobileTab = 'boat';
+
+  // Init
+  function init() {
+    buildBoatRowsSkeleton();
+    loadState();
+    bindEvents();
+    renderAll();
+    updateMobileTabVisibility();
+  }
+
+  function buildBoatRowsSkeleton() {
+    const container = document.getElementById('boatRows');
+    let html = '';
+    for (let r = 1; r <= 10; r++) {
+      const z = ROW_ZONES[r];
+      html += `
+        <div class="boat-row">
+          <div class="seat-slot empty-left" data-seat="L${r}" id="seat-L${r}"></div>
+          <div class="row-badge ${z.cls}">
+            <span class="row-num">${String(r).padStart(2, '0')}</span>
+            <span class="row-zone">${z.label}</span>
+          </div>
+          <div class="seat-slot empty-right" data-seat="R${r}" id="seat-R${r}"></div>
+        </div>
+      `;
+      if (r === 5) {
+        html += `<div class="trim-divider">前半艇 (1–5排＋鼓) ▲ ／ ▼ 後半艇 (6–10排＋舵)</div>`;
+      }
+    }
+    container.innerHTML = html;
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.roster) && parsed.roster.length > 0) {
+          state = {
+            roster: parsed.roster,
+            seats: parsed.seats || {},
+            hullWeight: Number(parsed.hullWeight) || 250,
+            boatTitle: parsed.boatTitle || '標準龍 A 艇（賽前排位）'
+          };
+          document.getElementById('hullWeightInput').value = state.hullWeight;
+          document.getElementById('boatTitleInput').value = state.boatTitle;
+          return;
+        }
+      }
+    } catch (e) { /* fallback to default */ }
+    state.roster = JSON.parse(JSON.stringify(DEFAULT_ROSTER));
+    state.seats = Object.assign({}, DEMO_SEATS);
+    state.hullWeight = 250;
+    state.boatTitle = '標準龍 A 艇（賽前排位）';
+    document.getElementById('hullWeightInput').value = state.hullWeight;
+    document.getElementById('boatTitleInput').value = state.boatTitle;
+    saveState();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) { /* ignore quota error */ }
+  }
+
+  function getMember(id) {
+    return state.roster.find(m => m.id === id) || null;
+  }
+
+  function getSeatOfMember(memberId) {
+    for (const s of SEAT_IDS) {
+      if (state.seats[s] === memberId) return s;
+    }
+    return null;
+  }
+
+  function sideLabel(side) {
+    if (side === 'left') return '左槳';
+    if (side === 'right') return '右槳';
+    return '雙邊';
+  }
+
+  function seatDisplayName(seatId) {
+    if (seatId === 'drummer') return '鼓手位';
+    if (seatId === 'steer') return '舵手位';
+    const side = seatId[0] === 'L' ? '左舷' : '右舷';
+    const row = seatId.slice(1);
+    return `${side} 第${row}排 (${seatId})`;
+  }
+
+  function checkSeatWarning(seatId, member) {
+    if (!member) return null;
+    if (seatId.startsWith('R') && member.side === 'left') {
+      return { type: 'mismatch', text: '⚠️ 純左槳放右舷' };
+    }
+    if (seatId.startsWith('L') && member.side === 'right') {
+      return { type: 'mismatch', text: '⚠️ 純右槳放左舷' };
+    }
+    if (seatId === 'drummer' && member.role !== '鼓手') {
+      return { type: 'info', text: 'ℹ️ 非鼓手標籤' };
+    }
+    if (seatId === 'steer' && member.role !== '舵手') {
+      return { type: 'info', text: 'ℹ️ 非舵手標籤' };
+    }
+    return null;
+  }
+
+  // Core Calculations
+  function computeMetrics() {
+    let leftWeight = 0;
+    let rightWeight = 0;
+    let frontWeight = 0;
+    let backWeight = 0;
+    let seatedCount = 0;
+    let maleCount = 0;
+    let femaleCount = 0;
+    const warnings = [];
+
+    for (const seatId of SEAT_IDS) {
+      const m = getMember(state.seats[seatId]);
+      if (!m) continue;
+      const w = Number(m.weight) || 0;
+      seatedCount++;
+      if (m.gender === 'M') maleCount++;
+      else femaleCount++;
+
+      if (seatId === 'drummer') {
+        frontWeight += w;
+      } else if (seatId === 'steer') {
+        backWeight += w;
+      } else {
+        const isLeft = seatId.startsWith('L');
+        const rowNum = parseInt(seatId.slice(1), 10);
+        if (isLeft) leftWeight += w;
+        else rightWeight += w;
+
+        if (rowNum <= 5) frontWeight += w;
+        else backWeight += w;
+      }
+
+      const warn = checkSeatWarning(seatId, m);
+      if (warn && warn.type === 'mismatch') {
+        warnings.push({
+          seatId,
+          member: m,
+          message: `${seatId}：${m.name}（純${sideLabel(m.side)}）放入${seatId.startsWith('R') ? '右舷' : '左舷'}`
+        });
+      }
+    }
+
+    const crewWeight = frontWeight + backWeight;
+    const totalLoad = crewWeight + (Number(state.hullWeight) || 250);
+    const diffLR = Math.abs(leftWeight - rightWeight);
+    const biasLR = leftWeight > rightWeight ? 'left' : rightWeight > leftWeight ? 'right' : 'even';
+
+    // Strict thresholds: >5 yellow, >10 red
+    let lrStatus = 'ok';
+    if (diffLR > 10) lrStatus = 'danger';
+    else if (diffLR > 5) lrStatus = 'warn';
+
+    let frontPct = 0;
+    let backPct = 0;
+    let trimStatus = 'neutral';
+    let trimLabel = '尚未排位';
+    if (crewWeight > 0) {
+      frontPct = (frontWeight / crewWeight) * 100;
+      backPct = 100 - frontPct;
+      if (frontPct >= 46.0 && frontPct <= 49.5) {
+        trimStatus = 'ok';
+        trimLabel = '理想防插水';
+      } else if (frontPct > 51.0) {
+        trimStatus = 'danger';
+        trimLabel = '船頭過重易插水';
+      } else if (frontPct > 49.5) {
+        trimStatus = 'warn';
+        trimLabel = '船頭略重';
+      } else {
+        trimStatus = 'warn';
+        trimLabel = '艇尾偏重';
+      }
+    }
+
+    return {
+      leftWeight,
+      rightWeight,
+      diffLR,
+      biasLR,
+      lrStatus,
+      frontWeight,
+      backWeight,
+      frontPct,
+      backPct,
+      trimStatus,
+      trimLabel,
+      crewWeight,
+      totalLoad,
+      avgWeight: seatedCount > 0 ? crewWeight / seatedCount : 0,
+      seatedCount,
+      maleCount,
+      femaleCount,
+      warnings
+    };
+  }
+
+  // Rendering
+  function renderAll() {
+    renderRoster();
+    renderSeats();
+    renderDashboard();
+    renderSelectionBar();
+  }
+
+  function renderRoster() {
+    const list = document.getElementById('rosterList');
+    const q = searchQuery.trim().toLowerCase();
+
+    const filtered = state.roster.filter(m => {
+      const seat = getSeatOfMember(m.id);
+      if (currentFilter === 'unassigned' && seat) return false;
+      if (currentFilter === 'left' && m.side !== 'left') return false;
+      if (currentFilter === 'right' && m.side !== 'right') return false;
+      if (currentFilter === 'both' && m.side !== 'both') return false;
+      if (currentFilter === 'special' && m.role !== '鼓手' && m.role !== '舵手') return false;
+      if (q && !m.name.toLowerCase().includes(q) && !m.role.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const unassignedCount = state.roster.filter(m => !getSeatOfMember(m.id)).length;
+    document.getElementById('rosterCountBadge').textContent = `未入座 ${unassignedCount} / 共 ${state.roster.length} 人`;
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:24px 8px;">沒有符合條件的隊員</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(m => {
+      const seat = getSeatOfMember(m.id);
+      const isSelected = selectedSource && selectedSource.memberId === m.id && selectedSource.type === 'roster';
+      const sideCls = m.side === 'left' ? 'tag-left' : m.side === 'right' ? 'tag-right' : 'tag-both';
+      return `
+        <div class="member-card ${seat ? 'seated' : ''} ${isSelected ? 'selected' : ''}"
+             draggable="true"
+             data-member-id="${m.id}">
+          <div class="member-main">
+            <div class="member-name-row">
+              <span class="member-name">${escapeHtml(m.name)}</span>
+              <span class="member-weight">${m.weight} kg</span>
+              ${seat ? `<span class="tag tag-seat">${seat === 'drummer' ? '鼓手' : seat === 'steer' ? '舵手' : seat}</span>` : ''}
+            </div>
+            <div class="member-meta">
+              <span class="tag tag-gender-${m.gender}">${m.gender === 'M' ? '男' : '女'}</span>
+              <span class="tag ${sideCls}">${sideLabel(m.side)}</span>
+              <span class="tag tag-role">${escapeHtml(m.role)}</span>
+            </div>
+          </div>
+          <div class="member-actions">
+            <button class="icon-btn" title="編輯隊員" data-edit="${m.id}">✏️</button>
+            <button class="icon-btn del" title="刪除隊員" data-del="${m.id}">🗑️</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderSeats() {
+    for (const seatId of SEAT_IDS) {
+      const el = document.getElementById(`seat-${seatId}`);
+      if (!el) continue;
+      const memberId = state.seats[seatId];
+      const m = getMember(memberId);
+      const isSelected = selectedSource && selectedSource.type === 'seat' && selectedSource.seatId === seatId;
+
+      el.className = 'seat-slot';
+      if (seatId.startsWith('L')) el.classList.add(m ? 'side-left' : 'empty-left');
+      else if (seatId.startsWith('R')) el.classList.add(m ? 'side-right' : 'empty-right');
+      else el.classList.add('side-center');
+
+      if (m) {
+        el.classList.add('occupied');
+        el.setAttribute('draggable', 'true');
+        const warn = checkSeatWarning(seatId, m);
+        if (warn && warn.type === 'mismatch') el.classList.add('warn-mismatch');
+        if (isSelected) el.classList.add('selected');
+
+        const sideCls = m.side === 'left' ? 'tag-left' : m.side === 'right' ? 'tag-right' : 'tag-both';
+        const roleBadge = seatId === 'drummer' ? '🥁 ' : seatId === 'steer' ? '🧭 ' : '';
+        el.innerHTML = `
+          <button class="seat-remove" title="卸下座位" data-unseat="${seatId}">×</button>
+          <div class="seat-top">
+            <span class="seat-name">${roleBadge}${escapeHtml(m.name)}</span>
+            <span class="seat-kg">${m.weight}kg</span>
+          </div>
+          <div class="seat-sub">
+            <span class="tag ${sideCls}">${sideLabel(m.side)}</span>
+            <span class="tag tag-role">${escapeHtml(m.role)}</span>
+            <span class="tag tag-gender-${m.gender}">${m.gender === 'M' ? '男' : '女'}</span>
+          </div>
+          ${warn ? `<div class="${warn.type === 'mismatch' ? 'warn-pill' : 'info-pill'}">${warn.text}</div>` : ''}
+        `;
+      } else {
+        el.setAttribute('draggable', 'false');
+        if (isSelected) el.classList.add('selected');
+        const placeholder = seatId === 'drummer'
+          ? '🥁 鼓手位（Drummer）'
+          : seatId === 'steer'
+            ? '🧭 舵手位（Steer/Sweep）'
+            : `+ ${seatId} 空位`;
+        el.innerHTML = `<div class="seat-empty-text">${placeholder}</div>`;
+      }
+    }
+  }
+
+  function renderDashboard() {
+    const m = computeMetrics();
+
+    // Left / Right Card
+    document.getElementById('leftWeightVal').textContent = m.leftWeight.toFixed(1);
+    document.getElementById('rightWeightVal').textContent = m.rightWeight.toFixed(1);
+
+    const cardLR = document.getElementById('cardLR');
+    cardLR.className = `metric-card status-${m.lrStatus}`;
+
+    const lrBadge = document.getElementById('lrBadge');
+    const lrDiffBanner = document.getElementById('lrDiffBanner');
+    lrDiffBanner.className = `diff-banner status-${m.lrStatus}`;
+
+    const biasStr = m.biasLR === 'even'
+      ? '完全平衡'
+      : m.biasLR === 'left' ? '左舷偏重' : '右舷偏重';
+
+    if (m.lrStatus === 'ok') {
+      lrBadge.className = 'status-badge badge-ok';
+      lrBadge.textContent = '✅ 平衡良好';
+      lrDiffBanner.textContent = `左右差 ${m.diffLR.toFixed(1)} kg（${biasStr}）`;
+    } else if (m.lrStatus === 'warn') {
+      lrBadge.className = 'status-badge badge-warn';
+      lrBadge.textContent = '⚠️ 黃色警示 (>5kg)';
+      lrDiffBanner.textContent = `⚠️ 左右差 ${m.diffLR.toFixed(1)} kg（${biasStr}）`;
+    } else {
+      lrBadge.className = 'status-badge badge-danger';
+      lrBadge.textContent = '🚨 紅色失衡 (>10kg)';
+      lrDiffBanner.textContent = `🚨 嚴重失衡！差 ${m.diffLR.toFixed(1)} kg（${biasStr}）`;
+    }
+
+    // Gauge visual (-20kg to +20kg)
+    const signedDiff = m.rightWeight - m.leftWeight; // positive = right heavier
+    const clampedPct = Math.min(50, (Math.abs(signedDiff) / 20) * 50);
+    const gaugeFill = document.getElementById('lrGaugeFill');
+    const gaugeColor = m.lrStatus === 'ok' ? '#16a34a' : m.lrStatus === 'warn' ? '#f59e0b' : '#dc2626';
+    gaugeFill.style.background = gaugeColor;
+    if (signedDiff >= 0) {
+      gaugeFill.style.left = '50%';
+      gaugeFill.style.width = `${clampedPct}%`;
+    } else {
+      gaugeFill.style.left = `${50 - clampedPct}%`;
+      gaugeFill.style.width = `${clampedPct}%`;
+    }
+
+    // Trim Card
+    const cardTrim = document.getElementById('cardTrim');
+    cardTrim.className = `metric-card ${m.trimStatus !== 'neutral' ? 'status-' + m.trimStatus : ''}`;
+    const trimBadge = document.getElementById('trimBadge');
+    trimBadge.className = `status-badge badge-${m.trimStatus}`;
+    trimBadge.textContent = m.trimStatus === 'ok' ? `✅ ${m.trimLabel}` : m.trimStatus === 'neutral' ? m.trimLabel : `⚠️ ${m.trimLabel}`;
+
+    document.getElementById('trimRatioText').textContent = m.crewWeight > 0
+      ? `前 ${m.frontPct.toFixed(1)}% : 後 ${m.backPct.toFixed(1)}%`
+      : '0.0% : 0.0%';
+    document.getElementById('trimFrontBar').style.width = `${m.crewWeight > 0 ? m.frontPct : 50}%`;
+    document.getElementById('frontWeightVal').textContent = m.frontWeight.toFixed(1);
+    document.getElementById('backWeightVal').textContent = m.backWeight.toFixed(1);
+
+    // Total Load & Stats
+    document.getElementById('seatedCountBadge').textContent = `${m.seatedCount} / 22 人`;
+    document.getElementById('hullWeightLabel').textContent = state.hullWeight;
+    document.getElementById('totalLoadVal').textContent = `${m.totalLoad.toFixed(1)} kg`;
+    document.getElementById('crewWeightVal').textContent = `${m.crewWeight.toFixed(1)} kg`;
+    document.getElementById('avgWeightVal').textContent = `${m.avgWeight.toFixed(1)} kg`;
+    document.getElementById('genderStatVal').textContent = `男 ${m.maleCount} 人 ／ 女 ${m.femaleCount} 人`;
+
+    // Alerts List
+    const cardAlerts = document.getElementById('cardAlerts');
+    const alertBadge = document.getElementById('alertCountBadge');
+    const alertList = document.getElementById('alertList');
+    if (m.warnings.length === 0) {
+      cardAlerts.className = 'metric-card status-ok';
+      alertBadge.className = 'status-badge badge-ok';
+      alertBadge.textContent = '0 警示';
+      alertList.innerHTML = `<li class="alert-item ok">✅ 全船無槳邊衝突</li>`;
+    } else {
+      cardAlerts.className = 'metric-card status-warn';
+      alertBadge.className = 'status-badge badge-warn';
+      alertBadge.textContent = `⚠️ ${m.warnings.length} 項錯邊`;
+      alertList.innerHTML = m.warnings.map(w => `
+        <li class="alert-item" data-jump-seat="${w.seatId}">⚠️ ${escapeHtml(w.message)}</li>
+      `).join('');
+    }
+
+    // Mobile Sticky Mini Bar
+    const miniLR = document.getElementById('miniLR');
+    miniLR.className = `mini-metric status-${m.lrStatus}`;
+    document.getElementById('miniLRVal').textContent = `${m.biasLR === 'left' ? '左+' : m.biasLR === 'right' ? '右+' : ''}${m.diffLR.toFixed(1)}kg`;
+
+    const miniTrim = document.getElementById('miniTrim');
+    miniTrim.className = `mini-metric ${m.trimStatus !== 'neutral' ? 'status-' + m.trimStatus : ''}`;
+    document.getElementById('miniTrimVal').textContent = m.crewWeight > 0 ? `${Math.round(m.frontPct)}:${Math.round(m.backPct)}` : '0:0';
+
+    document.getElementById('miniTotalVal').textContent = `${Math.round(m.totalLoad)} kg`;
+
+    const miniWarn = document.getElementById('miniWarn');
+    miniWarn.className = `mini-metric ${m.warnings.length > 0 ? 'status-warn' : 'status-ok'}`;
+    document.getElementById('miniWarnVal').textContent = `${m.warnings.length} 項`;
+  }
+
+  function renderSelectionBar() {
+    const bar = document.getElementById('selectionBar');
+    const txt = document.getElementById('selectionText');
+    const unseatBtn = document.getElementById('btnUnseatSelected');
+    if (!selectedSource) {
+      bar.classList.remove('visible');
+      return;
+    }
+    const m = getMember(selectedSource.memberId);
+    if (!m) {
+      selectedSource = null;
+      bar.classList.remove('visible');
+      return;
+    }
+    if (selectedSource.type === 'seat') {
+      txt.textContent = `已選取 ${selectedSource.seatId}：${m.name} (${m.weight}kg) — 點擊另一座位互換`;
+      unseatBtn.style.display = 'inline-flex';
+    } else {
+      txt.textContent = `已選取：${m.name} (${m.weight}kg / ${sideLabel(m.side)}) — 點擊船上座位放入`;
+      unseatBtn.style.display = 'none';
+    }
+    bar.classList.add('visible');
+  }
+
+  // Seating Logic
+  function assignMemberToSeat(memberId, targetSeatId) {
+    const existingSeat = getSeatOfMember(memberId);
+    const occupantId = state.seats[targetSeatId] || null;
+
+    if (existingSeat === targetSeatId) return;
+
+    if (existingSeat) {
+      // Swap between seats
+      state.seats[targetSeatId] = memberId;
+      if (occupantId) state.seats[existingSeat] = occupantId;
+      else delete state.seats[existingSeat];
+    } else {
+      // From roster to seat (replaces occupant if any)
+      state.seats[targetSeatId] = memberId;
+    }
+
+    const m = getMember(memberId);
+    const warn = checkSeatWarning(targetSeatId, m);
+    if (warn && warn.type === 'mismatch') {
+      showToast(`⚠️ 提示：${m.name} 為純${sideLabel(m.side)}，已放入${targetSeatId.startsWith('R') ? '右舷' : '左舷'}！`);
+    }
+
+    saveState();
+    renderAll();
+  }
+
+  function unseatSeat(seatId) {
+    if (state.seats[seatId]) {
+      delete state.seats[seatId];
+      if (selectedSource && selectedSource.type === 'seat' && selectedSource.seatId === seatId) {
+        selectedSource = null;
+      }
+      saveState();
+      renderAll();
+    }
+  }
+
+  // Events
+  function bindEvents() {
+    // Roster search & filter
+    document.getElementById('rosterSearch').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderRoster();
+    });
+
+    document.getElementById('rosterFilters').addEventListener('click', e => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      document.querySelectorAll('#rosterFilters .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      renderRoster();
+    });
+
+    // Roster clicks & drag
+    const rosterList = document.getElementById('rosterList');
+    rosterList.addEventListener('click', e => {
+      const editBtn = e.target.closest('[data-edit]');
+      if (editBtn) {
+        e.stopPropagation();
+        openEditMemberModal(editBtn.dataset.edit);
+        return;
+      }
+      const delBtn = e.target.closest('[data-del]');
+      if (delBtn) {
+        e.stopPropagation();
+        deleteMember(delBtn.dataset.del);
+        return;
+      }
+      const card = e.target.closest('.member-card');
+      if (!card) return;
+      const memberId = card.dataset.memberId;
+      const seat = getSeatOfMember(memberId);
+      if (selectedSource && selectedSource.memberId === memberId) {
+        selectedSource = null;
+      } else {
+        selectedSource = seat
+          ? { type: 'seat', seatId: seat, memberId }
+          : { type: 'roster', memberId };
+        // On mobile, jump to boat tab automatically so user can tap target seat
+        if (window.innerWidth <= 820) {
+          switchMobileTab('boat');
+        }
+      }
+      renderAll();
+    });
+
+    rosterList.addEventListener('dragstart', e => {
+      const card = e.target.closest('.member-card');
+      if (!card) return;
+      const memberId = card.dataset.memberId;
+      const existingSeat = getSeatOfMember(memberId);
+      dragSource = existingSeat
+        ? { type: 'seat', seatId: existingSeat, memberId }
+        : { type: 'roster', memberId };
+      e.dataTransfer.setData('text/plain', memberId);
+      e.dataTransfer.effectAllowed = 'move';
+    });
+
+    rosterList.addEventListener('dragover', e => {
+      if (dragSource && dragSource.type === 'seat') {
+        e.preventDefault();
+        rosterList.classList.add('drop-target');
+      }
+    });
+    rosterList.addEventListener('dragleave', () => rosterList.classList.remove('drop-target'));
+    rosterList.addEventListener('drop', e => {
+      e.preventDefault();
+      rosterList.classList.remove('drop-target');
+      if (dragSource && dragSource.type === 'seat') {
+        unseatSeat(dragSource.seatId);
+        showToast('已移回隊員庫');
+      }
+      dragSource = null;
+    });
+
+    // Boat seats clicks & drag/drop (delegated)
+    const hull = document.getElementById('hullContainer');
+    hull.addEventListener('click', e => {
+      const removeBtn = e.target.closest('[data-unseat]');
+      if (removeBtn) {
+        e.stopPropagation();
+        unseatSeat(removeBtn.dataset.unseat);
+        return;
+      }
+      const slot = e.target.closest('.seat-slot');
+      if (!slot) return;
+      const seatId = slot.dataset.seat;
+      const occupantId = state.seats[seatId] || null;
+
+      if (selectedSource) {
+        if (selectedSource.type === 'seat' && selectedSource.seatId === seatId) {
+          selectedSource = null;
+          renderAll();
+        } else {
+          assignMemberToSeat(selectedSource.memberId, seatId);
+          selectedSource = null;
+          renderAll();
+        }
+      } else if (occupantId) {
+        selectedSource = { type: 'seat', seatId, memberId: occupantId };
+        renderAll();
+      } else {
+        // Clicking empty seat with nothing selected opens quick picker
+        openQuickPickModal(seatId);
+      }
+    });
+
+    hull.addEventListener('dragstart', e => {
+      const slot = e.target.closest('.seat-slot');
+      if (!slot) return;
+      const seatId = slot.dataset.seat;
+      const memberId = state.seats[seatId];
+      if (!memberId) { e.preventDefault(); return; }
+      dragSource = { type: 'seat', seatId, memberId };
+      e.dataTransfer.setData('text/plain', memberId);
+      e.dataTransfer.effectAllowed = 'move';
+    });
+
+    hull.addEventListener('dragover', e => {
+      const slot = e.target.closest('.seat-slot');
+      if (!slot) return;
+      e.preventDefault();
+      slot.classList.add('drag-over');
+    });
+
+    hull.addEventListener('dragleave', e => {
+      const slot = e.target.closest('.seat-slot');
+      if (slot) slot.classList.remove('drag-over');
+    });
+
+    hull.addEventListener('drop', e => {
+      const slot = e.target.closest('.seat-slot');
+      if (!slot) return;
+      e.preventDefault();
+      slot.classList.remove('drag-over');
+      const targetSeatId = slot.dataset.seat;
+      if (dragSource && dragSource.memberId) {
+        assignMemberToSeat(dragSource.memberId, targetSeatId);
+      }
+      dragSource = null;
+      selectedSource = null;
+    });
+
+    // Alert jump
+    document.getElementById('alertList').addEventListener('click', e => {
+      const item = e.target.closest('[data-jump-seat]');
+      if (!item) return;
+      if (window.innerWidth <= 820) switchMobileTab('boat');
+      const seatEl = document.getElementById(`seat-${item.dataset.jumpSeat}`);
+      if (seatEl) {
+        seatEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+
+    // Selection bar actions
+    document.getElementById('btnCancelSelection').addEventListener('click', () => {
+      selectedSource = null;
+      renderAll();
+    });
+    document.getElementById('btnUnseatSelected').addEventListener('click', () => {
+      if (selectedSource && selectedSource.type === 'seat') {
+        unseatSeat(selectedSource.seatId);
+        selectedSource = null;
+        renderAll();
+      }
+    });
+
+    // Meta inputs
+    document.getElementById('hullWeightInput').addEventListener('input', e => {
+      state.hullWeight = Math.max(0, Number(e.target.value) || 0);
+      saveState();
+      renderDashboard();
+    });
+    document.getElementById('boatTitleInput').addEventListener('input', e => {
+      state.boatTitle = e.target.value;
+      saveState();
+    });
+
+    // Header Actions
+    document.getElementById('btnAutoFill').addEventListener('click', () => {
+      autoFillBalancedLineup();
+    });
+    document.getElementById('btnClearBoat').addEventListener('click', () => {
+      state.seats = {};
+      selectedSource = null;
+      saveState();
+      renderAll();
+      showToast('已清空全船 22 個座位');
+    });
+    document.getElementById('btnWhatsApp').addEventListener('click', openWhatsAppExport);
+    document.getElementById('btnCopyWaModal').addEventListener('click', () => {
+      copyToClipboard(document.getElementById('waTextArea').value);
+      showToast('✅ 已複製 WhatsApp 排位表！');
+    });
+    if (navigator.share) {
+      const shareBtn = document.getElementById('btnShareWaNative');
+      shareBtn.style.display = 'inline-flex';
+      shareBtn.addEventListener('click', () => {
+        navigator.share({
+          title: state.boatTitle || '標準龍排艇位表',
+          text: document.getElementById('waTextArea').value
+        }).catch(() => {});
+      });
+    }
+    document.getElementById('btnExportPng').addEventListener('click', exportPNG);
+
+    // Member CRUD
+    document.getElementById('btnAddMember').addEventListener('click', () => openEditMemberModal(null));
+    document.getElementById('btnSaveMember').addEventListener('click', saveMemberForm);
+
+    // CSV & JSON Backup
+    document.getElementById('btnExportCSV').addEventListener('click', exportCSV);
+    document.getElementById('btnImportCSV').addEventListener('click', () => document.getElementById('fileImportCSV').click());
+    document.getElementById('fileImportCSV').addEventListener('change', importCSV);
+
+    document.getElementById('btnExportJSON').addEventListener('click', exportJSON);
+    document.getElementById('btnImportJSON').addEventListener('click', () => document.getElementById('fileImportJSON').click());
+    document.getElementById('fileImportJSON').addEventListener('change', importJSON);
+
+    document.getElementById('btnResetDefault').addEventListener('click', () => {
+      if (!confirm('確定重設為預設 25 名測試隊員與示範陣容？')) return;
+      state.roster = JSON.parse(JSON.stringify(DEFAULT_ROSTER));
+      state.seats = Object.assign({}, DEMO_SEATS);
+      state.hullWeight = 250;
+      document.getElementById('hullWeightInput').value = 250;
+      selectedSource = null;
+      saveState();
+      renderAll();
+      showToast('已重設為預設 25 名隊員');
+    });
+
+    // Mobile Tabs
+    document.getElementById('mobileTabBar').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-tab]');
+      if (!btn) return;
+      switchMobileTab(btn.dataset.tab);
+    });
+    window.addEventListener('resize', updateMobileTabVisibility);
+
+    // Close modals on backdrop click
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.addEventListener('click', e => {
+        if (e.target === bd) bd.classList.remove('open');
+      });
+    });
+  }
+
+  function switchMobileTab(tab) {
+    mobileTab = tab;
+    document.querySelectorAll('#mobileTabBar button').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    updateMobileTabVisibility();
+  }
+
+  function updateMobileTabVisibility() {
+    const isMobile = window.innerWidth <= 820;
+    const pBoat = document.getElementById('panelBoat');
+    const pRoster = document.getElementById('panelRoster');
+    const pDash = document.getElementById('panelDashboard');
+    if (!isMobile) {
+      pBoat.classList.remove('mobile-hidden');
+      pRoster.classList.remove('mobile-hidden');
+      pDash.classList.remove('mobile-hidden');
+      return;
+    }
+    pBoat.classList.toggle('mobile-hidden', mobileTab !== 'boat');
+    pRoster.classList.toggle('mobile-hidden', mobileTab !== 'roster');
+    pDash.classList.toggle('mobile-hidden', mobileTab !== 'dashboard');
+  }
+
+  // Smart Auto-Fill Balanced Lineup
+  function autoFillBalancedLineup() {
+    // If default IDs still exist, use DEMO_SEATS; otherwise greedily balance current roster
+    const hasDefaults = Object.values(DEMO_SEATS).every(id => !!getMember(id));
+    if (hasDefaults) {
+      state.seats = Object.assign({}, DEMO_SEATS);
+    } else {
+      const pool = [...state.roster];
+      const seats = {};
+      const take = pred => {
+        const idx = pool.findIndex(pred);
+        return idx >= 0 ? pool.splice(idx, 1)[0] : null;
+      };
+      const drum = take(m => m.role === '鼓手') || take(() => true);
+      if (drum) seats.drummer = drum.id;
+      const steer = take(m => m.role === '舵手') || take(() => true);
+      if (steer) seats.steer = steer.id;
+
+      // Sort remaining light to heavy so front is slightly lighter (~48:52)
+      const leftPool = pool.filter(m => m.side === 'left').sort((a, b) => a.weight - b.weight);
+      const rightPool = pool.filter(m => m.side === 'right').sort((a, b) => a.weight - b.weight);
+      const bothPool = pool.filter(m => m.side === 'both').sort((a, b) => a.weight - b.weight);
+
+      for (let r = 1; r <= 10; r++) {
+        const l = leftPool.shift() || bothPool.shift() || rightPool.shift();
+        const rt = rightPool.shift() || bothPool.shift() || leftPool.shift();
+        if (l) seats[`L${r}`] = l.id;
+        if (rt) seats[`R${r}`] = rt.id;
+      }
+      state.seats = seats;
+    }
+    selectedSource = null;
+    saveState();
+    renderAll();
+    showToast('⚡ 已載入平衡示範陣容');
+  }
+
+  // Quick Pick Modal for empty seat
+  function openQuickPickModal(seatId) {
+    const title = document.getElementById('quickPickTitle');
+    const list = document.getElementById('quickPickList');
+    title.textContent = `放入隊員至：${seatDisplayName(seatId)}`;
+
+    const unassigned = state.roster.filter(m => !getSeatOfMember(m.id));
+    if (unassigned.length === 0) {
+      list.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:18px;">所有隊員已入座！可點擊現有座位直接交換。</div>`;
+    } else {
+      // Sort preferred side/role to top
+      const score = m => {
+        if (seatId === 'drummer') return m.role === '鼓手' ? 0 : 1;
+        if (seatId === 'steer') return m.role === '舵手' ? 0 : 1;
+        if (seatId.startsWith('L')) return m.side === 'left' ? 0 : m.side === 'both' ? 1 : 2;
+        if (seatId.startsWith('R')) return m.side === 'right' ? 0 : m.side === 'both' ? 1 : 2;
+        return 1;
+      };
+      unassigned.sort((a, b) => score(a) - score(b));
+
+      list.innerHTML = unassigned.map(m => {
+        const warn = checkSeatWarning(seatId, m);
+        const sideCls = m.side === 'left' ? 'tag-left' : m.side === 'right' ? 'tag-right' : 'tag-both';
+        return `
+          <div class="member-card" style="cursor:pointer;" data-pick-member="${m.id}">
+            <div class="member-main">
+              <div class="member-name-row">
+                <span class="member-name">${escapeHtml(m.name)}</span>
+                <span class="member-weight">${m.weight} kg</span>
+                <span class="tag ${sideCls}">${sideLabel(m.side)}</span>
+                <span class="tag tag-role">${escapeHtml(m.role)}</span>
+              </div>
+              ${warn && warn.type === 'mismatch' ? `<div class="warn-pill">${warn.text}</div>` : ''}
+            </div>
+            <button class="btn-primary btn-sm">放入</button>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-pick-member]').forEach(el => {
+        el.addEventListener('click', () => {
+          assignMemberToSeat(el.dataset.pickMember, seatId);
+          closeModal('quickPickModal');
+        });
+      });
+    }
+    document.getElementById('quickPickModal').classList.add('open');
+  }
+
+  // Member Modal CRUD
+  function openEditMemberModal(memberId) {
+    const title = document.getElementById('memberModalTitle');
+    if (memberId) {
+      const m = getMember(memberId);
+      if (!m) return;
+      title.textContent = '編輯隊員資料';
+      document.getElementById('mId').value = m.id;
+      document.getElementById('mName').value = m.name;
+      document.getElementById('mWeight').value = m.weight;
+      document.getElementById('mGender').value = m.gender;
+      document.getElementById('mSide').value = m.side;
+      document.getElementById('mRole').value = m.role;
+    } else {
+      title.textContent = '新增隊員';
+      document.getElementById('mId').value = '';
+      document.getElementById('mName').value = '';
+      document.getElementById('mWeight').value = 70;
+      document.getElementById('mGender').value = 'M';
+      document.getElementById('mSide').value = 'left';
+      document.getElementById('mRole').value = '引擎區';
+    }
+    document.getElementById('memberModal').classList.add('open');
+    setTimeout(() => document.getElementById('mName').focus(), 50);
+  }
+
+  function saveMemberForm() {
+    const id = document.getElementById('mId').value;
+    const name = document.getElementById('mName').value.trim();
+    const weight = parseFloat(document.getElementById('mWeight').value);
+    const gender = document.getElementById('mGender').value;
+    const side = document.getElementById('mSide').value;
+    const role = document.getElementById('mRole').value;
+
+    if (!name) { alert('請輸入隊員姓名'); return; }
+    if (isNaN(weight) || weight <= 0) { alert('請輸入有效體重'); return; }
+
+    if (id) {
+      const m = getMember(id);
+      if (m) {
+        m.name = name;
+        m.weight = weight;
+        m.gender = gender;
+        m.side = side;
+        m.role = role;
+      }
+      showToast(`已更新隊員：${name}`);
+    } else {
+      const newId = 'm_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      state.roster.push({ id: newId, name, weight, gender, side, role });
+      showToast(`已新增隊員：${name}`);
+    }
+    saveState();
+    renderAll();
+    closeModal('memberModal');
+  }
+
+  function deleteMember(memberId) {
+    const m = getMember(memberId);
+    if (!m) return;
+    if (!confirm(`確定刪除隊員「${m.name}」？`)) return;
+    const seat = getSeatOfMember(memberId);
+    if (seat) delete state.seats[seat];
+    state.roster = state.roster.filter(x => x.id !== memberId);
+    if (selectedSource && selectedSource.memberId === memberId) selectedSource = null;
+    saveState();
+    renderAll();
+    showToast(`已刪除：${m.name}`);
+  }
+
+  // WhatsApp Export
+  function generateWhatsAppText() {
+    const m = computeMetrics();
+    const today = new Date().toISOString().slice(0, 10);
+    const drum = getMember(state.seats.drummer);
+    const steer = getMember(state.seats.steer);
+
+    const fmtCell = (seatId) => {
+      const p = getMember(state.seats[seatId]);
+      if (!p) return '（空位）';
+      const warn = checkSeatWarning(seatId, p);
+      const wMark = (warn && warn.type === 'mismatch') ? '⚠️' : '';
+      return `${wMark}${p.name}(${p.weight}kg)`;
+    };
+
+    let lines = [];
+    lines.push(`🐉【${state.boatTitle || '標準龍排艇位表'}】${today}`);
+    lines.push(`🥁 鼓手：${drum ? `${drum.name} (${drum.weight}kg)` : '（待定）'}`);
+    lines.push(`━━━━━━━━━━━━━━━`);
+    lines.push(`排 ｜左舷 (Port)       ｜右舷 (Starboard)`);
+    for (let r = 1; r <= 10; r++) {
+      const rowStr = String(r).padStart(2, '0');
+      const leftStr = fmtCell(`L${r}`);
+      const rightStr = fmtCell(`R${r}`);
+      const note = r === 1 ? ' [領槳]' : '';
+      lines.push(`${rowStr} ｜${leftStr}  ｜  ${rightStr}${note}`);
+      if (r === 5) lines.push(`── 前半艇 / 後半艇分界 ──`);
+    }
+    lines.push(`━━━━━━━━━━━━━━━`);
+    lines.push(`🧭 舵手：${steer ? `${steer.name} (${steer.weight}kg)` : '（待定）'}`);
+    lines.push(``);
+
+    const lrIcon = m.lrStatus === 'ok' ? '✅平衡' : m.lrStatus === 'warn' ? '⚠️略偏' : '🚨失衡';
+    const biasTxt = m.biasLR === 'left' ? '左重' : m.biasLR === 'right' ? '右重' : '平手';
+    lines.push(`⚖️ 左右配重：左 ${m.leftWeight.toFixed(1)}kg vs 右 ${m.rightWeight.toFixed(1)}kg（${biasTxt} ${m.diffLR.toFixed(1)}kg ${lrIcon}）`);
+
+    const trimIcon = m.trimStatus === 'ok' ? '✅理想防插水' : m.trimStatus === 'neutral' ? '' : `⚠️${m.trimLabel}`;
+    lines.push(`🚢 前後比例：前 ${m.frontPct.toFixed(1)}% (${m.frontWeight.toFixed(0)}kg) : 後 ${m.backPct.toFixed(1)}% (${m.backWeight.toFixed(0)}kg) ${trimIcon}`);
+    lines.push(`⚓ 全船總重：${m.totalLoad.toFixed(0)}kg（隊員 ${m.crewWeight.toFixed(0)}kg＋船身 ${state.hullWeight}kg｜${m.seatedCount}/22人）`);
+
+    if (m.warnings.length > 0) {
+      lines.push(`⚠️ 錯邊注意：${m.warnings.map(w => `${w.seatId} ${w.member.name}`).join('、')}`);
+    }
+    return lines.join('\n');
+  }
+
+  function openWhatsAppExport() {
+    const text = generateWhatsAppText();
+    document.getElementById('waTextArea').value = text;
+    document.getElementById('waModal').classList.add('open');
+    copyToClipboard(text);
+    showToast('✅ 已複製 WhatsApp 排位表！');
+  }
+
+  // Pure Canvas 2D PNG Export (100% Offline, No CDN)
+  function exportPNG() {
+    const m = computeMetrics();
+    const today = new Date().toISOString().slice(0, 10);
+    const W = 1080;
+    const H = 1580;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    const fontFamily = '"PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+
+    // Background
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(0, 0, W, H);
+
+    // Top Header Banner
+    const grad = ctx.createLinearGradient(0, 0, W, 130);
+    grad.addColorStop(0, '#0b1f3a');
+    grad.addColorStop(1, '#16335b');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, 136);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `700 36px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.fillText(`🐉 ${state.boatTitle || '標準龍排艇位表'}`, 44, 66);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = `500 22px ${fontFamily}`;
+    ctx.fillText(`Standard Boat（20 槳手＋1 鼓手＋1 舵手）｜日期：${today}`, 44, 106);
+
+    // Helper: rounded rect
+    function roundRect(x, y, w, h, r, fill, stroke, lineW = 2) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineW; ctx.stroke(); }
+    }
+
+    // Summary Dashboard Strip
+    const sumY = 158;
+    const sumH = 128;
+    const lrBg = m.lrStatus === 'ok' ? '#dcfce7' : m.lrStatus === 'warn' ? '#fef3c7' : '#fee2e2';
+    const lrStroke = m.lrStatus === 'ok' ? '#16a34a' : m.lrStatus === 'warn' ? '#f59e0b' : '#dc2626';
+    const lrTxt = m.lrStatus === 'ok' ? '#15803d' : m.lrStatus === 'warn' ? '#b45309' : '#b91c1c';
+
+    // Box 1: L/R
+    roundRect(44, sumY, 320, sumH, 16, lrBg, lrStroke, 2.5);
+    ctx.fillStyle = '#475569';
+    ctx.font = `700 20px ${fontFamily}`;
+    ctx.fillText('⚖️ 左右重量平衡', 64, sumY + 34);
+    ctx.fillStyle = lrTxt;
+    ctx.font = `800 30px ${fontFamily}`;
+    const biasShort = m.biasLR === 'left' ? '左重' : m.biasLR === 'right' ? '右重' : '平衡';
+    ctx.fillText(`差 ${m.diffLR.toFixed(1)} kg (${biasShort})`, 64, sumY + 76);
+    ctx.fillStyle = '#334155';
+    ctx.font = `600 18px ${fontFamily}`;
+    ctx.fillText(`左 ${m.leftWeight.toFixed(1)}kg ｜ 右 ${m.rightWeight.toFixed(1)}kg`, 64, sumY + 110);
+
+    // Box 2: Front/Back Trim
+    const trimBg = m.trimStatus === 'ok' ? '#dcfce7' : m.trimStatus === 'neutral' ? '#ffffff' : '#fef3c7';
+    const trimStroke = m.trimStatus === 'ok' ? '#16a34a' : m.trimStatus === 'neutral' ? '#cbd5e1' : '#f59e0b';
+    roundRect(380, sumY, 320, sumH, 16, trimBg, trimStroke, 2.5);
+    ctx.fillStyle = '#475569';
+    ctx.font = `700 20px ${fontFamily}`;
+    ctx.fillText('🚢 前後重心比例', 400, sumY + 34);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = `800 30px ${fontFamily}`;
+    ctx.fillText(m.crewWeight > 0 ? `${m.frontPct.toFixed(1)}% : ${m.backPct.toFixed(1)}%` : '0% : 0%', 400, sumY + 76);
+    ctx.fillStyle = '#334155';
+    ctx.font = `600 18px ${fontFamily}`;
+    ctx.fillText(`前 ${m.frontWeight.toFixed(0)}kg ｜ 後 ${m.backWeight.toFixed(0)}kg`, 400, sumY + 110);
+
+    // Box 3: Total Load
+    roundRect(716, sumY, 320, sumH, 16, '#ffffff', '#cbd5e1', 2);
+    ctx.fillStyle = '#475569';
+    ctx.font = `700 20px ${fontFamily}`;
+    ctx.fillText('⚓ 全船總載重', 736, sumY + 34);
+    ctx.fillStyle = '#0b1f3a';
+    ctx.font = `800 30px ${fontFamily}`;
+    ctx.fillText(`${m.totalLoad.toFixed(0)} kg`, 736, sumY + 76);
+    ctx.fillStyle = '#334155';
+    ctx.font = `600 18px ${fontFamily}`;
+    ctx.fillText(`入座 ${m.seatedCount}/22｜船身 ${state.hullWeight}kg`, 736, sumY + 110);
+
+    // Hull Frame
+    roundRect(44, 308, W - 88, 1226, 48, '#ffffff', '#94a3b8', 3);
+
+    // Draw Seat Helper
+    function drawSeatBox(x, y, w, h, seatId) {
+      const p = getMember(state.seats[seatId]);
+      const warn = p ? checkSeatWarning(seatId, p) : null;
+      const isMismatch = warn && warn.type === 'mismatch';
+      const fill = !p ? '#f8fafc' : isMismatch ? '#fef3c7' : '#ffffff';
+      const stroke = !p ? '#cbd5e1' : isMismatch ? '#f59e0b' : (seatId.startsWith('L') ? '#2563eb' : seatId.startsWith('R') ? '#0d9488' : '#0b1f3a');
+      roundRect(x, y, w, h, 14, fill, stroke, p ? 3 : 2);
+
+      if (!p) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `600 22px ${fontFamily}`;
+        ctx.textAlign = 'center';
+        const lbl = seatId === 'drummer' ? '🥁 鼓手位（空位）' : seatId === 'steer' ? '🧭 舵手位（空位）' : `${seatId} 空位`;
+        ctx.fillText(lbl, x + w / 2, y + h / 2 + 8);
+        ctx.textAlign = 'left';
+        return;
+      }
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `800 26px ${fontFamily}`;
+      ctx.textAlign = 'left';
+      const prefix = seatId === 'drummer' ? '🥁 ' : seatId === 'steer' ? '🧭 ' : '';
+      ctx.fillText(`${prefix}${p.name}`, x + 18, y + 36);
+
+      ctx.fillStyle = '#0b1f3a';
+      ctx.font = `800 24px ${fontFamily}`;
+      ctx.textAlign = 'right';
+      ctx.fillText(`${p.weight} kg`, x + w - 18, y + 36);
+
+      ctx.fillStyle = isMismatch ? '#b45309' : '#64748b';
+      ctx.font = `600 18px ${fontFamily}`;
+      ctx.textAlign = 'left';
+      const sub = `${sideLabel(p.side)} · ${p.role} · ${p.gender === 'M' ? '男' : '女'}${isMismatch ? '  ⚠️錯邊' : ''}`;
+      ctx.fillText(sub, x + 18, y + 66);
+    }
+
+    // Bow label & Drummer
+    ctx.fillStyle = '#0b1f3a';
+    ctx.font = `800 22px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('▲ 艇 頭 BOW ▲', W / 2, 344);
+    drawSeatBox(W / 2 - 210, 360, 420, 82, 'drummer');
+
+    // Column Headers
+    roundRect(84, 460, 405, 42, 10, '#eff6ff', '#bfdbfe', 1.5);
+    ctx.fillStyle = '#2563eb';
+    ctx.font = `800 20px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('左舷 Left / Port', 84 + 202.5, 488);
+
+    roundRect(591, 460, 405, 42, 10, '#f0fdfa', '#99f6e4', 1.5);
+    ctx.fillStyle = '#0d9488';
+    ctx.fillText('右舷 Right / Starboard', 591 + 202.5, 488);
+
+    // Rows 1 - 10
+    let y = 516;
+    for (let r = 1; r <= 10; r++) {
+      drawSeatBox(84, y, 405, 80, `L${r}`);
+      // Row badge
+      roundRect(503, y + 8, 74, 64, 12, '#f1f5f9', '#cbd5e1', 1.5);
+      ctx.fillStyle = '#0b1f3a';
+      ctx.font = `800 24px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(String(r).padStart(2, '0'), 540, y + 38);
+      ctx.fillStyle = '#64748b';
+      ctx.font = `600 15px ${fontFamily}`;
+      ctx.fillText(ROW_ZONES[r].label, 540, y + 60);
+
+      drawSeatBox(591, y, 405, 80, `R${r}`);
+
+      y += 88;
+      if (r === 5) {
+        // Trim divider line
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(84, y + 6);
+        ctx.lineTo(W - 84, y + 6);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#475569';
+        ctx.font = `700 16px ${fontFamily}`;
+        ctx.textAlign = 'center';
+        ctx.fillText('前半艇 (1-5排+鼓) ▲ ／ ▼ 後半艇 (6-10排+舵)', W / 2, y + 2);
+        y += 22;
+      }
+    }
+
+    // Steer & Stern
+    drawSeatBox(W / 2 - 210, y + 4, 420, 82, 'steer');
+    ctx.fillStyle = '#0b1f3a';
+    ctx.font = `800 22px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('▼ 艇 尾 STERN ▼', W / 2, y + 114);
+
+    // Output PNG
+    const dataUrl = canvas.toDataURL('image/png');
+    document.getElementById('pngPreviewImg').src = dataUrl;
+    const dl = document.getElementById('pngDownloadLink');
+    dl.href = dataUrl;
+    dl.download = `標準龍排艇位表_${today}.png`;
+    document.getElementById('pngModal').classList.add('open');
+    showToast('🖼️ 已生成排位圖 PNG');
+  }
+
+  // CSV Export / Import
+  function exportCSV() {
+    const header = ['姓名', '體重(kg)', '性別', '慣用槳邊', '角色標籤'];
+    const rows = state.roster.map(m => [
+      m.name,
+      m.weight,
+      m.gender === 'M' ? '男' : '女',
+      sideLabel(m.side),
+      m.role
+    ]);
+    const csv = '\uFEFF' + [header, ...rows]
+      .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+      .join('\r\n');
+    downloadBlob(csv, `標準龍隊員庫_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+    showToast('⬇️ 已匯出 CSV 隊員庫');
+  }
+
+  function importCSV(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = reader.result.replace(/^\uFEFF/, '');
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) return;
+
+      const parsed = [];
+      lines.forEach((line, idx) => {
+        const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+        if (idx === 0 && (cols[0].includes('姓名') || cols[0].toLowerCase() === 'name')) return;
+        const name = cols[0];
+        const weight = parseFloat(cols[1]);
+        if (!name || isNaN(weight)) return;
+        const gRaw = (cols[2] || '').toUpperCase();
+        const gender = (gRaw === 'F' || gRaw.includes('女')) ? 'F' : 'M';
+        const sRaw = (cols[3] || '').toLowerCase();
+        const side = (sRaw.includes('左') || sRaw === 'left') ? 'left'
+          : (sRaw.includes('右') || sRaw === 'right') ? 'right' : 'both';
+        const role = cols[4] || '引擎區';
+        parsed.push({
+          id: 'csv_' + Date.now().toString(36) + '_' + idx,
+          name,
+          weight,
+          gender,
+          side,
+          role
+        });
+      });
+
+      if (parsed.length === 0) {
+        alert('CSV 格式未能解析任何有效隊員，請確認欄位順序：姓名,體重,性別,慣用槳邊,角色標籤');
+        return;
+      }
+      state.roster = parsed;
+      state.seats = {};
+      saveState();
+      renderAll();
+      showToast(`⬆️ 已匯入 ${parsed.length} 名隊員 (CSV)`);
+    };
+    reader.readAsText(file, 'UTF-8');
+    e.target.value = '';
+  }
+
+  // JSON Export / Import
+  function exportJSON() {
+    const json = JSON.stringify(state, null, 2);
+    downloadBlob(json, `標準龍排位備份_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+    showToast('⬇️ 已匯出 JSON 完整備份');
+  }
+
+  function importJSON(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!Array.isArray(data.roster)) throw new Error('Invalid');
+        state = {
+          roster: data.roster,
+          seats: data.seats || {},
+          hullWeight: Number(data.hullWeight) || 250,
+          boatTitle: data.boatTitle || '標準龍 A 艇（賽前排位）'
+        };
+        document.getElementById('hullWeightInput').value = state.hullWeight;
+        document.getElementById('boatTitleInput').value = state.boatTitle;
+        saveState();
+        renderAll();
+        showToast(`⬆️ 已還原 JSON 備份（${state.roster.length} 人）`);
+      } catch (err) {
+        alert('JSON 備份檔案格式不正確');
+      }
+    };
+    reader.readAsText(file, 'UTF-8');
+    e.target.value = '';
+  }
+
+  // Utilities
+  function downloadBlob(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function copyToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[s]));
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  window.closeModal = function(id) {
+    document.getElementById(id).classList.remove('open');
+  };
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+  init();
+})();
+</script>
+</body>
+</html>
