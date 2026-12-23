@@ -939,12 +939,13 @@
     <div class="card">
       <div class="card-head">
         <h2 class="card-title">🛶 <span id="attDateTitle">當日</span> 中龍座位點名</h2>
-        <div style="display:flex;gap:6px;align-items:center;">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
           <div class="view-switch" id="attViewSwitch">
             <button type="button" class="active" data-att-view="boat">🛶 中龍座位</button>
             <button type="button" data-att-view="list">📋 出席名單</button>
           </div>
-          <button class="btn-primary btn-sm" id="btnAddMember">＋ 新隊員</button>
+          <button type="button" class="btn-outline btn-sm" id="btnManageRoster">👥 管理隊員</button>
+          <button type="button" class="btn-primary btn-sm" id="btnAddMember">＋ 新隊員</button>
         </div>
       </div>
       <div class="card-body">
@@ -953,6 +954,16 @@
           <div class="att-stat late"><div class="n" id="cntLate">0</div><div class="l">⏰ 遲到</div></div>
           <div class="att-stat leave"><div class="n" id="cntLeave">0</div><div class="l">📝 請假</div></div>
           <div class="att-stat absent"><div class="n" id="cntAbsent">0</div><div class="l">⬜ 未到</div></div>
+        </div>
+
+        <!-- Empty Roster Callout (shown when 0 members) -->
+        <div id="emptyRosterBanner" style="display:none;background:#eff6ff;border:1.5px dashed #3b82f6;border-radius:12px;padding:14px;text-align:center;margin-bottom:12px;">
+          <div style="font-weight:800;font-size:14.5px;color:var(--navy);margin-bottom:4px;">👥 目前隊員名單為空（0 人）</div>
+          <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">請先新增隊員或一次貼上全隊名單，即可喺下方中龍 22 席下拉點名！</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
+            <button type="button" class="btn-primary btn-sm" id="btnEmptyAddOne">＋ 新增隊員</button>
+            <button type="button" class="btn-teal btn-sm" id="btnEmptyBatchAdd">📋 批次貼上名單</button>
+          </div>
         </div>
 
         <!-- Boat Roll-Call View -->
@@ -1080,17 +1091,24 @@
   <button data-tab="stats"><span class="ico">📊</span><span>出席統計</span></button>
 </nav>
 
-<!-- Add Member Modal -->
+<!-- Add / Edit Member Modal -->
 <div class="modal-backdrop" id="memberModal">
-  <div class="modal" style="max-width:420px;">
+  <div class="modal" style="max-width:440px;">
     <div class="modal-head">
-      <h3>＋ 新增隊員</h3>
+      <h3 id="memberModalTitle">＋ 新增隊員</h3>
       <button class="btn-outline btn-sm" onclick="closeModal('memberModal')">✕</button>
     </div>
     <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
-      <div class="field">
-        <label>隊員姓名 *</label>
-        <input type="text" id="newMName" placeholder="例如：阿軒">
+      <input type="hidden" id="editMId" value="">
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
+        <div class="field">
+          <label>隊員姓名 *</label>
+          <input type="text" id="newMName" placeholder="例如：阿軒">
+        </div>
+        <div class="field">
+          <label>體重 kg（選填）</label>
+          <input type="number" inputmode="decimal" id="newMWeight" min="30" max="150" step="0.5" placeholder="70">
+        </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
         <div class="field">
@@ -1118,10 +1136,51 @@
           <option value="舵手">舵手</option>
         </select>
       </div>
+      <label id="markPresentRow" style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--navy);cursor:pointer;">
+        <input type="checkbox" id="newMMarkPresent" style="width:18px;height:18px;">
+        <span>新增後同時標記為今日出席</span>
+      </label>
+    </div>
+    <div class="modal-foot" style="justify-content:space-between;">
+      <button type="button" class="btn-danger-soft btn-sm" id="btnDeleteMemberInModal" style="display:none;">🗑️ 刪除隊員</button>
+      <div style="display:flex;gap:8px;margin-left:auto;">
+        <button type="button" class="btn-outline" onclick="closeModal('memberModal')">取消</button>
+        <button type="button" class="btn-primary" id="btnSaveNewMember">儲存隊員</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Roster Management Modal (Add / Batch Add / Edit / Delete / Clear All) -->
+<div class="modal-backdrop" id="rosterManagerModal">
+  <div class="modal" style="max-width:540px;">
+    <div class="modal-head">
+      <h3>👥 管理隊員名單 <span class="pill pill-info" id="rmCountBadge">0 人</span></h3>
+      <button class="btn-outline btn-sm" onclick="closeModal('rosterManagerModal')">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button type="button" class="btn-primary btn-sm" id="btnRmAddOne">＋ 新增隊員</button>
+        <button type="button" class="btn-teal btn-sm" id="btnRmToggleBatch">📋 批次貼上名單</button>
+        <button type="button" class="btn-danger-soft btn-sm" id="btnRmClearAll" style="margin-left:auto;">🗑️ 清空全部名單</button>
+      </div>
+
+      <div id="batchAddBox" style="display:none;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px;">
+        <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:5px;">
+          每行輸入一名隊員（可直接貼上 WhatsApp 名單，或加逗號標槳邊，例：<code>阿明, 左</code> / <code>思敏, 右</code> / <code>阿邦</code>）
+        </div>
+        <textarea id="batchAddText" rows="5" placeholder="阿明, 左&#10;思敏, 右&#10;大雄, 雙&#10;鼓仔, 雙, 鼓手"></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:8px;">
+          <button type="button" class="btn-outline btn-sm" id="btnBatchCancel">取消</button>
+          <button type="button" class="btn-primary btn-sm" id="btnBatchConfirm">確認批次新增</button>
+        </div>
+      </div>
+
+      <input type="text" id="rmSearch" placeholder="🔍 搜尋隊員姓名修改或刪除...">
+      <div id="rmList" style="display:flex;flex-direction:column;gap:7px;max-height:48vh;overflow-y:auto;"></div>
     </div>
     <div class="modal-foot">
-      <button class="btn-outline" onclick="closeModal('memberModal')">取消</button>
-      <button class="btn-primary" id="btnSaveNewMember">加入並標記出席</button>
+      <button type="button" class="btn-primary" onclick="closeModal('rosterManagerModal')">完成</button>
     </div>
   </div>
 </div>
@@ -1149,36 +1208,10 @@
 
 <script>
 (function() {
-  const LOG_STORAGE_KEY = 'dragon_boat_training_log_v1';
-  const SEATING_STORAGE_KEY = 'dragon_boat_seating_v1';
+  const LOG_STORAGE_KEY = 'dragon_boat_training_log_v2';
+  const SEATING_STORAGE_KEY = 'dragon_boat_seating_v2';
 
-  const FALLBACK_ROSTER = [
-    { id: 'm01', name: '鼓仔', gender: 'F', side: 'both', role: '鼓手' },
-    { id: 'm02', name: '小晴', gender: 'F', side: 'both', role: '鼓手' },
-    { id: 'm03', name: '舵叔', gender: 'M', side: 'both', role: '舵手' },
-    { id: 'm04', name: '海哥', gender: 'M', side: 'both', role: '舵手' },
-    { id: 'm05', name: '阿明', gender: 'M', side: 'left', role: '領槳' },
-    { id: 'm06', name: '嘉欣', gender: 'F', side: 'right', role: '領槳' },
-    { id: 'm07', name: '子軒', gender: 'M', side: 'left', role: '領槳' },
-    { id: 'm08', name: '思敏', gender: 'F', side: 'right', role: '領槳' },
-    { id: 'm09', name: '家豪', gender: 'M', side: 'left', role: '引擎區' },
-    { id: 'm10', name: '俊傑', gender: 'M', side: 'left', role: '引擎區' },
-    { id: 'm11', name: '大雄', gender: 'M', side: 'left', role: '引擎區' },
-    { id: 'm12', name: '偉康', gender: 'M', side: 'left', role: '引擎區' },
-    { id: 'm13', name: '樂怡', gender: 'F', side: 'left', role: '引擎區' },
-    { id: 'm14', name: '浩然', gender: 'M', side: 'left', role: '引擎區' },
-    { id: 'm15', name: '柏豪', gender: 'M', side: 'left', role: '引擎區' },
-    { id: 'm16', name: '志強', gender: 'M', side: 'right', role: '引擎區' },
-    { id: 'm17', name: '阿傑', gender: 'M', side: 'right', role: '引擎區' },
-    { id: 'm18', name: '阿威', gender: 'M', side: 'right', role: '引擎區' },
-    { id: 'm19', name: '國華', gender: 'M', side: 'right', role: '引擎區' },
-    { id: 'm20', name: '詠琳', gender: 'F', side: 'right', role: '引擎區' },
-    { id: 'm21', name: '建邦', gender: 'M', side: 'right', role: '引擎區' },
-    { id: 'm22', name: '文軒', gender: 'M', side: 'right', role: '引擎區' },
-    { id: 'm23', name: '阿邦', gender: 'M', side: 'both', role: '引擎區' },
-    { id: 'm24', name: '美琪', gender: 'F', side: 'both', role: '引擎區' },
-    { id: 'm25', name: '天佑', gender: 'M', side: 'both', role: '引擎區' }
-  ];
+  const FALLBACK_ROSTER = [];
 
   let store = {
     roster: [],
@@ -1353,15 +1386,12 @@
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.sessions) && parsed.sessions.length > 0) {
           store = parsed;
-          if (!Array.isArray(store.roster) || store.roster.length === 0) {
-            store.roster = loadRosterFromSeating();
+          if (!Array.isArray(store.roster)) {
+            store.roster = [];
           }
-          // Migrate older sessions that lack `seats`
           store.sessions.forEach(s => {
             if (!s.attendance) s.attendance = {};
-            if (!s.seats) {
-              s.seats = autoSeatAttendedMembers(store.roster, s.attendance, getRowCount(s));
-            }
+            if (!s.seats) s.seats = {};
           });
           if (!store.sessions.find(s => s.id === store.activeSessionId)) {
             store.activeSessionId = store.sessions[0].id;
@@ -1370,9 +1400,11 @@
         }
       }
     } catch (e) {}
-    store.roster = loadRosterFromSeating();
-    store.sessions = makeDemoSessions(store.roster);
-    store.activeSessionId = store.sessions[0].id;
+    // Start clean with empty roster and today's fresh session
+    store.roster = [];
+    const firstSess = createBlankSession(todayStr(0));
+    store.sessions = [firstSess];
+    store.activeSessionId = firstSess.id;
     saveStore();
   }
 
@@ -1801,6 +1833,7 @@
     document.getElementById('cntLeave').textContent = att.leave;
     document.getElementById('cntAbsent').textContent = att.absent;
     document.getElementById('boatSeatedBadge').textContent = `🛶 已上艇 ${seatedCount} / ${seatIds.length} 席`;
+    document.getElementById('emptyRosterBanner').style.display = store.roster.length === 0 ? 'block' : 'none';
 
     // Toggle Boat vs List view
     document.getElementById('boatRollCallView').style.display = attViewMode === 'boat' ? 'block' : 'none';
@@ -1851,7 +1884,7 @@
     document.getElementById('offboatCountBadge').textContent = `${offboatMembers.length} 人`;
     const offList = document.getElementById('offboatList');
     if (offboatMembers.length === 0) {
-      offList.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12.5px;padding:12px;">全部隊員皆已上艇！</div>`;
+      offList.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12.5px;padding:12px;">${store.roster.length === 0 ? '尚未建立隊員名單，請先新增隊員' : '全部隊員皆已上艇！'}</div>`;
     } else {
       offList.innerHTML = offboatMembers.map(m => renderAttMemberRow(s, m)).join('');
     }
@@ -1859,13 +1892,21 @@
     // Render Full Attendance List View (auto-synced with boat seats)
     const q = attSearch.trim().toLowerCase();
     const filtered = store.roster.filter(m => !q || m.name.toLowerCase().includes(q) || (m.role || '').toLowerCase().includes(q));
-    document.getElementById('attList').innerHTML = filtered.map(m => renderAttMemberRow(s, m)).join('');
+    document.getElementById('attList').innerHTML = filtered.length > 0
+      ? filtered.map(m => renderAttMemberRow(s, m)).join('')
+      : `<div style="text-align:center;color:var(--text-muted);font-size:12.5px;padding:16px;">${store.roster.length === 0 ? '目前名單為空，請點「＋ 新隊員」或「👥 管理隊員」加入隊員' : '找不到符合搜尋條件的隊員'}</div>`;
+
+    // Keep Roster Manager modal in sync if open
+    if (document.getElementById('rosterManagerModal').classList.contains('open')) {
+      renderRosterManagerList();
+    }
   }
 
   function renderAttMemberRow(s, m) {
     const st = s.attendance[m.id] || 'absent';
     const seat = getMemberSeat(s, m.id);
     const sideTxt = m.side === 'left' ? '左槳' : m.side === 'right' ? '右槳' : '雙邊';
+    const wtTxt = m.weight ? ` · ${m.weight}kg` : '';
     const seatPill = seat ? `<span class="pill pill-info" style="font-size:10.5px;padding:1px 6px;">🛶 ${seatShortLabel(seat)}</span>` : '';
     return `
       <div class="att-row st-${st}" data-member="${m.id}">
@@ -1875,16 +1916,97 @@
             <span>${escapeHtml(m.name)}</span>
             ${seatPill}
           </div>
-          <div class="att-sub">${m.gender === 'M' ? '男' : '女'} · ${sideTxt} · ${escapeHtml(m.role || '引擎區')}</div>
+          <div class="att-sub">${m.gender === 'M' ? '男' : '女'} · ${sideTxt} · ${escapeHtml(m.role || '引擎區')}${wtTxt}</div>
         </div>
         <div class="att-btns">
           <button type="button" class="st-btn ${st === 'present' ? 'active-present' : ''}" data-set-st="present">出席</button>
           <button type="button" class="st-btn ${st === 'late' ? 'active-late' : ''}" data-set-st="late">遲到</button>
           <button type="button" class="st-btn ${st === 'leave' ? 'active-leave' : ''}" data-set-st="leave">請假</button>
           <button type="button" class="st-btn ${st === 'absent' ? 'active-absent' : ''}" data-set-st="absent">未到</button>
+          <button type="button" class="st-btn" data-edit-member="${m.id}" title="更改隊員資料">✏️</button>
+          <button type="button" class="st-btn" data-del-member="${m.id}" title="刪除隊員">🗑️</button>
         </div>
       </div>
     `;
+  }
+
+  function openMemberModal(memberId = null) {
+    const titleEl = document.getElementById('memberModalTitle');
+    const delBtn = document.getElementById('btnDeleteMemberInModal');
+    const presentRow = document.getElementById('markPresentRow');
+
+    if (memberId) {
+      const m = store.roster.find(x => x.id === memberId);
+      if (!m) return;
+      titleEl.textContent = '✏️ 更改隊員資料';
+      document.getElementById('editMId').value = m.id;
+      document.getElementById('newMName').value = m.name;
+      document.getElementById('newMWeight').value = m.weight || '';
+      document.getElementById('newMGender').value = m.gender || 'M';
+      document.getElementById('newMSide').value = m.side || 'left';
+      document.getElementById('newMRole').value = m.role || '引擎區';
+      presentRow.style.display = 'none';
+      delBtn.style.display = 'inline-flex';
+      delBtn.dataset.delId = m.id;
+    } else {
+      titleEl.textContent = '＋ 新增隊員';
+      document.getElementById('editMId').value = '';
+      document.getElementById('newMName').value = '';
+      document.getElementById('newMWeight').value = '';
+      document.getElementById('newMGender').value = 'M';
+      document.getElementById('newMSide').value = 'left';
+      document.getElementById('newMRole').value = '引擎區';
+      document.getElementById('newMMarkPresent').checked = false;
+      presentRow.style.display = 'flex';
+      delBtn.style.display = 'none';
+    }
+    document.getElementById('memberModal').classList.add('open');
+    setTimeout(() => document.getElementById('newMName').focus(), 50);
+  }
+
+  function deleteMemberById(memberId) {
+    const m = store.roster.find(x => x.id === memberId);
+    if (!m) return;
+    if (!confirm(`確定刪除隊員「${m.name}」？（其座位與點名狀態亦會一併移除）`)) return;
+    store.roster = store.roster.filter(x => x.id !== memberId);
+    store.sessions.forEach(sess => {
+      if (sess.attendance) delete sess.attendance[memberId];
+      if (sess.seats) {
+        Object.keys(sess.seats).forEach(sid => {
+          if (sess.seats[sid] === memberId) delete sess.seats[sid];
+        });
+      }
+    });
+    saveStore();
+    renderAll();
+    showToast(`🗑️ 已刪除隊員「${m.name}」`);
+  }
+
+  function renderRosterManagerList() {
+    document.getElementById('rmCountBadge').textContent = `${store.roster.length} 人`;
+    const q = (document.getElementById('rmSearch').value || '').trim().toLowerCase();
+    const list = document.getElementById('rmList');
+    const filtered = store.roster.filter(m => !q || m.name.toLowerCase().includes(q) || (m.role || '').toLowerCase().includes(q));
+    if (filtered.length === 0) {
+      list.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:18px;font-size:13px;">${store.roster.length === 0 ? '目前沒有任何隊員，請點上方「＋ 新增隊員」或「📋 批次貼上名單」' : '找不到符合條件的隊員'}</div>`;
+      return;
+    }
+    list.innerHTML = filtered.map((m, idx) => {
+      const sideTxt = m.side === 'left' ? '左槳' : m.side === 'right' ? '右槳' : '雙邊';
+      const wtTxt = m.weight ? ` · ${m.weight}kg` : '';
+      return `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--border-soft);border-radius:10px;background:#fff;">
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:800;font-size:14px;">${idx + 1}. ${escapeHtml(m.name)}</div>
+            <div style="font-size:11.5px;color:var(--text-muted);">${m.gender === 'M' ? '男' : '女'} · ${sideTxt} · ${escapeHtml(m.role || '引擎區')}${wtTxt}</div>
+          </div>
+          <div style="display:flex;gap:5px;flex-shrink:0;">
+            <button type="button" class="btn-outline btn-sm" data-rm-edit="${m.id}">✏️ 更改</button>
+            <button type="button" class="btn-danger-soft btn-sm" data-rm-del="${m.id}">🗑️ 刪除</button>
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 
   function renderHistoryTab() {
@@ -2520,6 +2642,18 @@
 
     // Shared Attendance Row Click Handler (for both Off-Boat List and Full List View)
     function handleAttRowClick(e) {
+      const editBtn = e.target.closest('[data-edit-member]');
+      if (editBtn) {
+        e.stopPropagation();
+        openMemberModal(editBtn.dataset.editMember);
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-member]');
+      if (delBtn) {
+        e.stopPropagation();
+        deleteMemberById(delBtn.dataset.delMember);
+        return;
+      }
       const row = e.target.closest('.att-row');
       if (!row) return;
       const memberId = row.dataset.member;
@@ -2594,29 +2728,138 @@
       showToast(added > 0 ? `🔄 已從排位庫同步新增 ${added} 名隊員` : '名單已與排位庫一致');
     });
 
-    // Add Member Modal
-    document.getElementById('btnAddMember').addEventListener('click', () => {
-      document.getElementById('newMName').value = '';
-      document.getElementById('memberModal').classList.add('open');
-      setTimeout(() => document.getElementById('newMName').focus(), 50);
+    // Add / Edit / Manage Member Modals
+    document.getElementById('btnAddMember').addEventListener('click', () => openMemberModal(null));
+    document.getElementById('btnEmptyAddOne').addEventListener('click', () => openMemberModal(null));
+    document.getElementById('btnRmAddOne').addEventListener('click', () => openMemberModal(null));
+
+    const openRosterManager = (showBatch = false) => {
+      document.getElementById('rmSearch').value = '';
+      document.getElementById('batchAddBox').style.display = showBatch ? 'block' : 'none';
+      if (showBatch) document.getElementById('batchAddText').value = '';
+      renderRosterManagerList();
+      document.getElementById('rosterManagerModal').classList.add('open');
+      if (showBatch) setTimeout(() => document.getElementById('batchAddText').focus(), 60);
+    };
+    document.getElementById('btnManageRoster').addEventListener('click', () => openRosterManager(false));
+    document.getElementById('btnEmptyBatchAdd').addEventListener('click', () => openRosterManager(true));
+
+    document.getElementById('btnRmToggleBatch').addEventListener('click', () => {
+      const box = document.getElementById('batchAddBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      if (box.style.display === 'block') document.getElementById('batchAddText').focus();
     });
-    document.getElementById('btnSaveNewMember').addEventListener('click', () => {
-      const name = document.getElementById('newMName').value.trim();
-      if (!name) { alert('請輸入隊員姓名'); return; }
-      const newM = {
-        id: 'm_' + Date.now().toString(36),
-        name,
-        gender: document.getElementById('newMGender').value,
-        side: document.getElementById('newMSide').value,
-        role: document.getElementById('newMRole').value
-      };
-      store.roster.push(newM);
-      const s = getActiveSession();
-      s.attendance[newM.id] = 'present';
+    document.getElementById('btnBatchCancel').addEventListener('click', () => {
+      document.getElementById('batchAddBox').style.display = 'none';
+    });
+    document.getElementById('btnBatchConfirm').addEventListener('click', () => {
+      const raw = document.getElementById('batchAddText').value;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) { alert('請至少輸入一名隊員姓名'); return; }
+      let added = 0;
+      lines.forEach((line, idx) => {
+        // Strip leading numbering like "1. " or "1、" from WhatsApp lists
+        const cleaned = line.replace(/^\d+[\.\)、\s]+/, '').trim();
+        if (!cleaned) return;
+        const parts = cleaned.split(/[,，\t/]+/).map(p => p.trim()).filter(Boolean);
+        const name = parts[0];
+        if (!name) return;
+        const rest = parts.slice(1).join(' ');
+        const side = rest.includes('左') ? 'left' : rest.includes('右') ? 'right' : 'both';
+        const role = rest.includes('鼓') ? '鼓手' : rest.includes('舵') ? '舵手' : rest.includes('領') ? '領槳' : '引擎區';
+        const gender = rest.includes('女') ? 'F' : 'M';
+        store.roster.push({
+          id: 'm_' + Date.now().toString(36) + '_' + idx + Math.random().toString(36).slice(2, 4),
+          name,
+          gender,
+          side,
+          role
+        });
+        added++;
+      });
+      if (added > 0) {
+        saveStore();
+        renderAll();
+        document.getElementById('batchAddText').value = '';
+        document.getElementById('batchAddBox').style.display = 'none';
+        renderRosterManagerList();
+        showToast(`✅ 已批次新增 ${added} 名隊員`);
+      }
+    });
+
+    document.getElementById('btnRmClearAll').addEventListener('click', () => {
+      if (store.roster.length === 0) { showToast('名單已經是空的'); return; }
+      if (!confirm(`確定清空全部 ${store.roster.length} 名隊員？所有座位排位亦會一併清空。`)) return;
+      store.roster = [];
+      store.sessions.forEach(sess => {
+        sess.seats = {};
+        sess.attendance = {};
+      });
       saveStore();
       renderAll();
-      closeModal('memberModal');
-      showToast(`✅ 已新增「${name}」並標記出席`);
+      renderRosterManagerList();
+      showToast('🗑️ 已清空全部隊員名單');
+    });
+
+    document.getElementById('rmSearch').addEventListener('input', renderRosterManagerList);
+    document.getElementById('rmList').addEventListener('click', e => {
+      const editBtn = e.target.closest('[data-rm-edit]');
+      if (editBtn) { openMemberModal(editBtn.dataset.rmEdit); return; }
+      const delBtn = e.target.closest('[data-rm-del]');
+      if (delBtn) { deleteMemberById(delBtn.dataset.rmDel); return; }
+    });
+
+    document.getElementById('btnDeleteMemberInModal').addEventListener('click', e => {
+      const id = e.target.dataset.delId;
+      if (id) {
+        closeModal('memberModal');
+        deleteMemberById(id);
+      }
+    });
+
+    document.getElementById('btnSaveNewMember').addEventListener('click', () => {
+      const editId = document.getElementById('editMId').value;
+      const name = document.getElementById('newMName').value.trim();
+      const weightRaw = document.getElementById('newMWeight').value;
+      const weight = weightRaw ? parseFloat(weightRaw) : '';
+      const gender = document.getElementById('newMGender').value;
+      const side = document.getElementById('newMSide').value;
+      const role = document.getElementById('newMRole').value;
+
+      if (!name) { alert('請輸入隊員姓名'); return; }
+
+      if (editId) {
+        const m = store.roster.find(x => x.id === editId);
+        if (m) {
+          m.name = name;
+          m.weight = weight;
+          m.gender = gender;
+          m.side = side;
+          m.role = role;
+        }
+        saveStore();
+        renderAll();
+        closeModal('memberModal');
+        showToast(`✅ 已更新隊員「${name}」`);
+      } else {
+        const newM = {
+          id: 'm_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4),
+          name,
+          weight,
+          gender,
+          side,
+          role
+        };
+        store.roster.push(newM);
+        if (document.getElementById('newMMarkPresent').checked) {
+          const s = getActiveSession();
+          s.attendance[newM.id] = 'present';
+        }
+        saveStore();
+        renderAll();
+        closeModal('memberModal');
+        showToast(`✅ 已新增隊員「${name}」`);
+      }
     });
 
     // History Actions
