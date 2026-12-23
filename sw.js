@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dragon-boat-tools-v3';
+const CACHE_NAME = 'dragon-boat-tools-v4';
 const ASSETS = [
   './',
   './index.html',
