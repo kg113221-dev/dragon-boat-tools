@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="標準龍工具">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>標準龍教練工具箱（手機離線版）</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", -apple-system, sans-serif;
+    background: #f1f5f9;
+    color: #0f172a;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: linear-gradient(135deg, #0b1f3a 0%, #16335b 100%);
+    color: #fff;
+    padding: 28px 20px 24px;
+    text-align: center;
+  }
+  header h1 { margin: 0 0 6px; font-size: 22px; }
+  header p { margin: 0; font-size: 13px; color: #cbd5e1; }
+  main {
+    max-width: 560px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 18px 14px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+  }
+  .tool-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 18px 16px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    transition: transform 0.12s ease, border-color 0.15s ease;
+  }
+  .tool-card:active { transform: scale(0.98); }
+  .tool-card:hover { border-color: #2563eb; }
+  .tool-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+  .icon-log { background: #fef3c7; }
+  .icon-seat { background: #eff6ff; }
+  .icon-plan { background: #f0fdfa; }
+  .badge-top {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    background: #fef3c7;
+    color: #b45309;
+    padding: 1px 7px;
+    border-radius: 999px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .tool-info h2 { margin: 0 0 4px; font-size: 17px; color: #0b1f3a; }
+  .tool-info p { margin: 0; font-size: 13px; color: #64748b; line-height: 1.45; }
+  .arrow { margin-left: auto; font-size: 20px; color: #94a3b8; font-weight: 700; }
+
+  .tip-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #334155;
+    line-height: 1.6;
+  }
+  .tip-box h3 { margin: 0 0 6px; font-size: 14px; color: #0b1f3a; }
+  .tip-box ul { margin: 0; padding-left: 18px; }
+  .status-pill {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #15803d;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>🐉 標準龍教練工具箱</h1>
+    <p>Standard Boat（20 槳手＋鼓手＋舵手）｜支援手機與 iPad 離線操作</p>
+  </header>
+
+  <main>
+    <a class="tool-card" href="./training-log.html" style="border:2px solid #2563eb;">
+      <div class="tool-icon icon-log">📝</div>
+      <div class="tool-info">
+        <h2>每日訓練出席與數據記錄 <span class="badge-top">最常用</span></h2>
+        <p>一鍵點名＋出席率統計、記錄人數／距離／時間／槳數／SPM、內建秒錶測頻、自動計配速與每槳走距</p>
+      </div>
+      <span class="arrow">›</span>
+    </a>
+
+    <a class="tool-card" href="./seating-balancer.html">
+      <div class="tool-icon icon-seat">🛶</div>
+      <div class="tool-info">
+        <h2>排艇位與配重平衡器</h2>
+        <p>22 席觸控換位、左右／前後防插水重心儀表板、錯邊防呆、WhatsApp 及 PNG 排位圖匯出</p>
+      </div>
+      <span class="arrow">›</span>
+    </a>
+
+    <a class="tool-card" href="./training-planner.html">
+      <div class="tool-icon icon-plan">⏱️</div>
+      <div class="tool-info">
+        <h2>賽季訓練課表與槳頻規劃器</h2>
+        <p>4–16 週自動週期、標準龍預設 SPM 區間、水上＋陸地課表現場微調、WhatsApp 通知及 PDF 列印</p>
+      </div>
+      <span class="arrow">›</span>
+    </a>
+
+    <div class="tip-box">
+      <h3>📱 手機「加入主畫面」離線使用步驟</h3>
+      <ul>
+        <li><strong>iPhone / iPad (Safari)</strong>：按底部「分享」圖示 → 選擇「<strong>加入主畫面</strong>」，即可當作獨立 App 使用。</li>
+        <li><strong>Android (Chrome)</strong>：按右上角「⋮」→ 選擇「<strong>加到主畫面 / 安裝應用程式</strong>」。</li>
+      </ul>
+      <span class="status-pill" id="pwaStatus">⚡ 支援離線暫存（PWA 就緒）</span>
+    </div>
+  </main>
+
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').then(() => {
+        document.getElementById('pwaStatus').textContent = '✅ 離線快取已啟用（碼頭無訊號亦可使用）';
+      }).catch(() => {});
+    }
+  </script>
+</body>
+</html>
